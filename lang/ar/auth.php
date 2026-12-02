@@ -6,39 +6,34 @@ return [
     |--------------------------------------------------------------------------
     | Authentication Language Lines
     |--------------------------------------------------------------------------
-    |
-    | The following language lines are used during authentication for various
-    | messages that we need to display to the user. You are free to modify
-    | these language lines according to your application's requirements.
-    |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'password' => 'The provided password is incorrect.',
-    'inactive' => 'This account has been deactivated. Please contact the blood bank.',
+    'failed' => 'بيانات الدخول هذه لا تطابق سجلاتنا.',
+    'password' => 'كلمة المرور المدخلة غير صحيحة.',
+    'inactive' => 'تم إيقاف هذا الحساب. يرجى التواصل مع بنك الدم.',
 
-    'login' => 'Log in',
-    'login_title' => 'Log in to your account',
-    'register' => 'Register',
-    'register_title' => 'Create a donor account',
-    'register_intro' => 'Register as a blood donor. Staff accounts are created by the administrator.',
-    'logout' => 'Log out',
-    'email' => 'Email address',
-    'password' => 'Password',
-    'password_confirmation' => 'Confirm password',
-    'current_password' => 'Current password',
-    'new_password' => 'New password',
-    'remember_me' => 'Remember me',
-    'forgot_password' => 'Forgot your password?',
-    'forgot_password_title' => 'Reset your password',
-    'forgot_password_intro' => 'Enter your email address and we will send you a link to choose a new password.',
-    'send_reset_link' => 'Send reset link',
-    'reset_password' => 'Reset password',
-    'reset_password_title' => 'Choose a new password',
-    'back_to_login' => 'Back to log in',
-    'no_account' => 'New donor?',
-    'have_account' => 'Already registered?',
+    'login' => 'تسجيل الدخول',
+    'login_title' => 'سجّل الدخول إلى حسابك',
+    'register' => 'إنشاء حساب',
+    'register_title' => 'إنشاء حساب متبرع',
+    'register_intro' => 'سجّل متبرعًا بالدم. حسابات الموظفين ينشئها مدير النظام.',
+    'logout' => 'تسجيل الخروج',
+    'email' => 'البريد الإلكتروني',
+    'password' => 'كلمة المرور',
+    'password_confirmation' => 'تأكيد كلمة المرور',
+    'current_password' => 'كلمة المرور الحالية',
+    'new_password' => 'كلمة المرور الجديدة',
+    'remember_me' => 'تذكرني',
+    'forgot_password' => 'نسيت كلمة المرور؟',
+    'forgot_password_title' => 'إعادة تعيين كلمة المرور',
+    'forgot_password_intro' => 'أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.',
+    'send_reset_link' => 'إرسال رابط إعادة التعيين',
+    'reset_password' => 'إعادة تعيين كلمة المرور',
+    'reset_password_title' => 'اختر كلمة مرور جديدة',
+    'back_to_login' => 'العودة إلى تسجيل الدخول',
+    'no_account' => 'متبرع جديد؟',
+    'have_account' => 'لديك حساب بالفعل؟',
 
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    'throttle' => 'محاولات دخول كثيرة. يرجى المحاولة مرة أخرى بعد :seconds ثانية.',
 
 ];

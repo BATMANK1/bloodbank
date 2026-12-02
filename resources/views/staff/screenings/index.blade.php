@@ -24,7 +24,7 @@
                         <tr>
                             <td class="text-nowrap">{{ $donation->donated_at->format('Y-m-d H:i') }}</td>
                             <th scope="row" class="fw-normal">{{ $donation->donor->user->name }} <code class="ms-1">{{ $donation->donor->donor_code }}</code></th>
-                            <td>{{ $donation->donor->bloodType?->code ?? __('donors.unknown') }}</td>
+                            <td><bdi>{{ $donation->donor->bloodType?->code ?? __('donors.unknown') }}</bdi></td>
                             <td>{{ $donation->donation_type->label() }}</td>
                             <td class="text-end">
                                 <a href="{{ route('screenings.create', $donation) }}" class="btn btn-sm btn-primary">

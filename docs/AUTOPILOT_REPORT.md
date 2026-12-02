@@ -14,8 +14,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 4. Donors and appointments | done | `721811c` | 160 |
 | 5. Donations, screening, inventory | done | `0ba6321` | 192 |
 | 6. Blood requests and notifications | done | `ad2b572` | 222 |
-| 7. Dashboards and reports | done | see `git log` ("Phase 7: dashboards and reports") | 238 |
-| 8. Arabic, RTL, accessibility | not started | - | - |
+| 7. Dashboards and reports | done | `bf1342f` | 238 |
+| 8. Arabic, RTL, accessibility | done | see `git log` ("Phase 8: Arabic, RTL, accessibility") | 253 |
 
 ## Decisions to review
 
@@ -118,6 +118,26 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - **Chart colours**: a fixed 9-colour categorical order from a colour-blind-checked palette. Every chart also has a legend (multi-series), an `aria-label` summary and a "View as table" toggle, so colour is never the only cue. No dark mode (the app has none).
 - **Print**: the reports page hides the navbar, sidebar, filter form and buttons when printed; each table avoids page breaks inside.
 
+**Phase 8**
+- **Language order**: the session choice wins, then the language saved on the user, then `APP_LOCALE` (en).
+  - Switching while logged in saves to `users.locale`.
+  - Switching on the login page only sets the session; the user's saved language is not changed on login.
+- **Supported languages** live in `config/bloodbank.php` → `locales` (`en`, `ar`). The switch is a POST to `/locale`, open to guests too, so the login page has it.
+- **Framework texts** (pagination "Showing … results", the password-reset email) are translated in `lang/en.json` / `lang/ar.json`.
+- **Data is not translated**: city names, hospital names, drive titles and people's names are shown as stored. Codes (A+, RQ-…, DN-…) stay in Latin letters.
+- **Numbers and dates**:
+  - Numbers keep Western digits (0-9) in Arabic, as is common in Saudi systems.
+  - Dates stay `Y-m-d`; chart month names are translated by Carbon.
+- **RTL text direction**:
+  - Blood type codes are wrapped in `<bdi>` (and `&lrm;` in `<option>`). Without this, "A+" is displayed as "+A" in RTL.
+  - The chart canvas keeps `dir="ltr"` for the same reason; its axes are mirrored instead.
+- **Accessibility menu**:
+  - "Larger text" sets the root font size to 118.75%.
+  - "High contrast" uses black text on white, underlined links, black borders and a thick yellow/black focus ring.
+  - Both are saved in `localStorage` per browser, not on the account (SPEC says localStorage).
+- **On phones** only the logo icon is shown in the navbar (the app name stays for screen readers), so the four menus fit at 375px.
+- **Static accessibility tests** (`AccessibilityTest`) scan all Blade files: a caption on every table, `scope` on every `th`, a `<label for>` for every field, `aria-hidden` on every icon, alt text on images. A test also scans for hard-coded English.
+
 ## Blocked
 
 Nothing so far.
@@ -177,6 +197,13 @@ Nothing so far.
 - Screen reader on a chart: it reads the title and a one-sentence summary.
 - Reports (admin@): change the dates, open each "Export CSV" in Excel, and use Print (print preview should show only the title, period and tables). As tech@ the export buttons are gone.
 
+**Phase 8**
+- Switch to العربية on the login page and after logging in. Check that menus, forms, validation errors, flash messages, notifications and enum badges are in Arabic, that the sidebar sits on the right, and that "A+" is not shown as "+A".
+- Ask an Arabic speaker to proofread `lang/ar/*.php`. The translations were written by Claude, not by a native-speaker reviewer.
+- Accessibility menu: turn on "Larger text" and "High contrast", reload, and check they are kept. Tab through the page: the focus ring must be easy to see.
+- Phone (or browser dev tools at 375px): open the ☰ menu, a table that scrolls sideways, a form, and a confirm dialog.
+- NVDA (Windows): the language options are read in their own language, and the charts read their summary. See `docs/A11Y_CHECKLIST.md` → "Still to check by a person".
+
 ## How to try it
 
 | Feature | Account |
@@ -196,3 +223,4 @@ Nothing so far.
 | Notifications (bell in the navbar) | any account |
 | Dashboards with charts | `admin@`, `tech@`, `donor@` (each sees their own) |
 | Reports and CSV export | `admin@bloodbank.test` (view only: `tech@bloodbank.test`) |
+| Arabic / RTL, accessibility menu | any page, including the login page (navbar: "Language" and "Accessibility") |

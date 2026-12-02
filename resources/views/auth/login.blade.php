@@ -20,7 +20,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary w-100">
-            <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>{{ __('auth.login') }}
+            <i class="bi bi-box-arrow-in-right bi-flip-rtl me-1" aria-hidden="true"></i>{{ __('auth.login') }}
         </button>
     </form>
 

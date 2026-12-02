@@ -21,7 +21,7 @@
             <tbody>
                 @foreach ($types as $type)
                     <tr>
-                        <th scope="row"><span class="badge text-bg-light border fs-6">{{ $type->code }}</span></th>
+                        <th scope="row"><span class="badge text-bg-light border fs-6"><bdi>{{ $type->code }}</bdi></span></th>
                         <td>{{ $type->abo_group }}</td>
                         <td>{{ $type->rh_factor === '+' ? __('blood_types.rh_positive') : __('blood_types.rh_negative') }}</td>
                         <td class="text-end">{{ $type->donors_count }}</td>
@@ -44,14 +44,14 @@
                             <tr>
                                 <th scope="col" class="text-start small">{{ __('blood_types.donor_recipient') }}</th>
                                 @foreach ($types as $recipient)
-                                    <th scope="col">{{ $recipient->code }}</th>
+                                    <th scope="col"><bdi>{{ $recipient->code }}</bdi></th>
                                 @endforeach
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($types as $donor)
                                 <tr>
-                                    <th scope="row" class="text-start">{{ $donor->code }}</th>
+                                    <th scope="row" class="text-start"><bdi>{{ $donor->code }}</bdi></th>
                                     @foreach ($types as $recipient)
                                         @if (isset($matrices[$group->value][$donor->id.'-'.$recipient->id]))
                                             <td class="table-success">

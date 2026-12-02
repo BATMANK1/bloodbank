@@ -7,7 +7,7 @@
 
     <p>
         {{ $bloodRequest->hospital->name }} ·
-        {{ $bloodRequest->bloodType->code }} {{ $bloodRequest->component->label() }} ·
+        <bdi>{{ $bloodRequest->bloodType->code }}</bdi> {{ $bloodRequest->component->label() }} ·
         <x-status-badge :status="$bloodRequest->urgency" />
     </p>
     <p class="text-body-secondary">{{ __('blood_requests.preview_intro') }}</p>
@@ -41,7 +41,7 @@
                         <tr>
                             <th scope="row" class="fw-normal"><code>{{ $unit->unit_number }}</code></th>
                             <td>
-                                {{ $unit->bloodType->code }}
+                                <bdi>{{ $unit->bloodType->code }}</bdi>
                                 @if ($unit->blood_type_id === $bloodRequest->blood_type_id)
                                     <x-status-badge color="success" icon="check2-circle" :label="__('blood_requests.exact_match')" />
                                 @else
@@ -59,7 +59,7 @@
         <form method="POST" action="{{ route('blood-requests.fulfil', $bloodRequest) }}" class="d-flex gap-2">
             @csrf
             <button type="submit" class="btn btn-primary">
-                <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>{{ __('blood_requests.confirm_issue', ['count' => $units->count()]) }}
+                <i class="bi bi-box-arrow-right bi-flip-rtl me-1" aria-hidden="true"></i>{{ __('blood_requests.confirm_issue', ['count' => $units->count()]) }}
             </button>
             <a href="{{ route('blood-requests.show', $bloodRequest) }}" class="btn btn-outline-secondary">{{ __('app.actions.cancel') }}</a>
         </form>

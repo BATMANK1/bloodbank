@@ -19,7 +19,7 @@
                 <tbody>
                     @foreach ($lowStock as $item)
                         <tr>
-                            <th scope="row" class="fw-normal">{{ $item['blood_type'] }}</th>
+                            <th scope="row" class="fw-normal"><bdi>{{ $item['blood_type'] }}</bdi></th>
                             <td>{{ $item['component'] }}</td>
                             <td class="text-end">
                                 <i class="bi bi-exclamation-triangle-fill text-warning-emphasis me-1" aria-hidden="true"></i>{{ __('inventory.low_count', ['count' => $item['count']]) }}

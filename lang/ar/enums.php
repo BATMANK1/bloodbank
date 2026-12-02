@@ -6,74 +6,74 @@
 
 return [
     'gender' => [
-        'male' => 'Male',
-        'female' => 'Female',
+        'male' => 'ذكر',
+        'female' => 'أنثى',
     ],
 
     'component_group' => [
-        'red_cells' => 'Red cells / whole blood',
-        'plasma' => 'Plasma / platelets',
+        'red_cells' => 'كريات حمراء / دم كامل',
+        'plasma' => 'بلازما / صفائح',
     ],
 
     'blood_drive_status' => [
-        'planned' => 'Planned',
-        'active' => 'Active',
-        'completed' => 'Completed',
-        'cancelled' => 'Cancelled',
+        'planned' => 'مخطط لها',
+        'active' => 'نشطة',
+        'completed' => 'منتهية',
+        'cancelled' => 'ملغاة',
     ],
 
     'appointment_status' => [
-        'pending' => 'Pending',
-        'confirmed' => 'Confirmed',
-        'completed' => 'Completed',
-        'cancelled' => 'Cancelled',
-        'no_show' => 'No-show',
+        'pending' => 'معلّق',
+        'confirmed' => 'مؤكد',
+        'completed' => 'مكتمل',
+        'cancelled' => 'ملغى',
+        'no_show' => 'لم يحضر',
     ],
 
     'donation_type' => [
-        'whole_blood' => 'Whole blood',
-        'plasma' => 'Plasma',
-        'platelets' => 'Platelets',
+        'whole_blood' => 'دم كامل',
+        'plasma' => 'بلازما',
+        'platelets' => 'صفائح دموية',
     ],
 
     'donation_status' => [
-        'collected' => 'Collected',
-        'approved' => 'Approved',
-        'rejected' => 'Rejected',
+        'collected' => 'تم الجمع',
+        'approved' => 'معتمد',
+        'rejected' => 'مرفوض',
     ],
 
     'screening_result' => [
-        'passed' => 'Passed',
-        'failed' => 'Failed',
+        'passed' => 'ناجح',
+        'failed' => 'راسب',
     ],
 
     'blood_component' => [
-        'whole_blood' => 'Whole blood',
-        'red_cells' => 'Red cells',
-        'plasma' => 'Plasma',
-        'platelets' => 'Platelets',
+        'whole_blood' => 'دم كامل',
+        'red_cells' => 'كريات حمراء',
+        'plasma' => 'بلازما',
+        'platelets' => 'صفائح دموية',
     ],
 
     'blood_unit_status' => [
-        'available' => 'Available',
-        'reserved' => 'Reserved',
-        'issued' => 'Issued',
-        'expired' => 'Expired',
-        'discarded' => 'Discarded',
+        'available' => 'متاحة',
+        'reserved' => 'محجوزة',
+        'issued' => 'مصروفة',
+        'expired' => 'منتهية الصلاحية',
+        'discarded' => 'متلفة',
     ],
 
     'request_urgency' => [
-        'normal' => 'Normal',
-        'urgent' => 'Urgent',
-        'emergency' => 'Emergency',
+        'normal' => 'عادي',
+        'urgent' => 'عاجل',
+        'emergency' => 'طارئ',
     ],
 
     'blood_request_status' => [
-        'pending' => 'Pending',
-        'approved' => 'Approved',
-        'partially_fulfilled' => 'Partially fulfilled',
-        'fulfilled' => 'Fulfilled',
-        'rejected' => 'Rejected',
-        'cancelled' => 'Cancelled',
+        'pending' => 'معلّق',
+        'approved' => 'معتمد',
+        'partially_fulfilled' => 'منفّذ جزئيًا',
+        'fulfilled' => 'منفّذ',
+        'rejected' => 'مرفوض',
+        'cancelled' => 'ملغى',
     ],
 ];

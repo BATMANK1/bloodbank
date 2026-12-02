@@ -22,7 +22,7 @@
                 <select id="blood_type" name="blood_type" class="form-select">
                     <option value="">{{ __('inventory.any_blood_type') }}</option>
                     @foreach ($bloodTypes as $id => $code)
-                        <option value="{{ $id }}" @selected(request('blood_type') === (string) $id)>{{ $code }}</option>
+                        <option value="{{ $id }}" @selected(request('blood_type') === (string) $id)>{{ $code }}&lrm;</option>
                     @endforeach
                 </select>
             </div>
@@ -81,7 +81,7 @@
                     @foreach ($units as $unit)
                         <tr>
                             <th scope="row" class="fw-normal"><a href="{{ route('blood-units.show', $unit) }}"><code>{{ $unit->unit_number }}</code></a></th>
-                            <td>{{ $unit->bloodType->code }}</td>
+                            <td><bdi>{{ $unit->bloodType->code }}</bdi></td>
                             <td>{{ $unit->component->label() }}</td>
                             <td class="text-nowrap">
                                 {{ $unit->expires_at->format('Y-m-d') }}

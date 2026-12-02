@@ -47,9 +47,9 @@
                         <tbody>
                             @foreach ($data['latest_requests'] as $row)
                                 <tr>
-                                    <th scope="row" class="fw-normal"><a href="{{ route('blood-requests.show', $row['id']) }}"><code>{{ $row['request_code'] }}</code></a></th>
+                                    <th scope="row" class="fw-normal text-nowrap"><a href="{{ route('blood-requests.show', $row['id']) }}"><code>{{ $row['request_code'] }}</code></a></th>
                                     <td>{{ $row['hospital'] }}</td>
-                                    <td>{{ $row['blood_type'] }} {{ $row['component'] }}</td>
+                                    <td><bdi>{{ $row['blood_type'] }}</bdi> {{ $row['component'] }}</td>
                                     <td><x-status-badge :status="App\Enums\RequestUrgency::from($row['urgency'])" /></td>
                                     <td><x-status-badge :status="App\Enums\BloodRequestStatus::from($row['status'])" /></td>
                                 </tr>

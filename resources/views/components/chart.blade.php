@@ -17,7 +17,7 @@
     </div>
     <div class="card-body">
         <div class="chart-canvas" data-chart-canvas>
-            <canvas id="{{ $id }}" role="img" aria-label="{{ $title }}: {{ $chart['summary'] }}"></canvas>
+            <canvas id="{{ $id }}" dir="ltr" role="img" aria-label="{{ $title }}: {{ $chart['summary'] }}"></canvas>
         </div>
         <div id="{{ $id }}-table" class="table-responsive" data-chart-table hidden>
             <table class="table table-sm mb-0">
@@ -33,7 +33,7 @@
                 <tbody>
                     @foreach ($chart['labels'] as $index => $label)
                         <tr>
-                            <th scope="row" class="fw-normal">{{ $label }}</th>
+                            <th scope="row" class="fw-normal"><bdi>{{ $label }}</bdi></th>
                             @foreach ($chart['datasets'] as $dataset)
                                 <td class="text-end">{{ $dataset['data'][$index] }}</td>
                             @endforeach

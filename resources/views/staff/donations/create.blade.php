@@ -53,7 +53,7 @@
                 <section class="card shadow-sm mb-3" aria-labelledby="donor-title">
                     <div class="card-body">
                         <h2 class="h5" id="donor-title">{{ $donor->user->name }}</h2>
-                        <p class="mb-1"><code>{{ $donor->donor_code }}</code> · {{ $donor->bloodType?->code ?? __('donors.unknown') }}</p>
+                        <p class="mb-1"><code>{{ $donor->donor_code }}</code> · <bdi>{{ $donor->bloodType?->code ?? __('donors.unknown') }}</bdi></p>
                         <p class="mb-2">{{ $donor->gender->label() }}, {{ __('donors.years', ['age' => $donor->ageOn(now())]) }}</p>
                         @if ($appointment)
                             <p class="small mb-2">{{ __('donations.from_appointment', ['date' => $appointment->scheduled_at->format('Y-m-d H:i')]) }}</p>

@@ -1,19 +1,19 @@
 <?php
 
 return [
-    'eligible' => 'Eligible to donate',
-    'not_eligible' => 'Not eligible to donate',
-    'reasons_title' => 'Reasons',
-    'next_date' => 'Eligible again from :date',
-    'eligible_from_today' => 'You can donate today.',
-    'no_next_date' => 'No date can be given. Please contact the blood bank.',
+    'eligible' => 'مؤهل للتبرع',
+    'not_eligible' => 'غير مؤهل للتبرع',
+    'reasons_title' => 'الأسباب',
+    'next_date' => 'مؤهل مجددًا ابتداءً من :date',
+    'eligible_from_today' => 'يمكنك التبرع اليوم.',
+    'no_next_date' => 'لا يمكن تحديد موعد. يرجى التواصل مع بنك الدم.',
 
     'reasons' => [
-        'too_young' => 'Donors must be at least :min years old (now :age).',
-        'too_old' => 'Donors must be :max years old or younger (now :age).',
-        'underweight' => 'Donors must weigh at least :min kg (recorded :weight kg).',
-        'deferred' => 'Deferred until :date.',
-        'too_soon' => 'Last :type donation was on :date; :days days must pass between donations.',
-        'low_hemoglobin' => 'Hemoglobin :value g/dL is below the minimum of :minimum g/dL.',
+        'too_young' => 'يجب ألا يقل عمر المتبرع عن :min سنة (العمر الحالي :age).',
+        'too_old' => 'يجب ألا يزيد عمر المتبرع عن :max سنة (العمر الحالي :age).',
+        'underweight' => 'يجب ألا يقل وزن المتبرع عن :min كجم (الوزن المسجّل :weight كجم).',
+        'deferred' => 'مؤجَّل حتى :date.',
+        'too_soon' => 'آخر تبرع (:type) كان بتاريخ :date؛ يجب أن تمر :days يومًا بين التبرعات.',
+        'low_hemoglobin' => 'الهيموغلوبين :value غ/دل أقل من الحد الأدنى :minimum غ/دل.',
     ],
 ];

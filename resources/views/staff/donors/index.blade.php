@@ -24,7 +24,7 @@
                 <select id="blood_type" name="blood_type" class="form-select">
                     <option value="">{{ __('donors.any_blood_type') }}</option>
                     @foreach ($bloodTypes as $id => $code)
-                        <option value="{{ $id }}" @selected(request('blood_type') === (string) $id)>{{ $code }}</option>
+                        <option value="{{ $id }}" @selected(request('blood_type') === (string) $id)>{{ $code }}&lrm;</option>
                     @endforeach
                     <option value="unknown" @selected(request('blood_type') === 'unknown')>{{ __('donors.unknown_blood_type') }}</option>
                 </select>
@@ -81,7 +81,7 @@
                                     <x-status-badge color="warning" icon="pause-circle" :label="__('donors.deferred_until_text', ['date' => $donor->deferred_until->format('Y-m-d')])" />
                                 @endif
                             </th>
-                            <td>{{ $donor->bloodType?->code ?? __('donors.unknown') }}</td>
+                            <td><bdi>{{ $donor->bloodType?->code ?? __('donors.unknown') }}</bdi></td>
                             <td>{{ $donor->city }}</td>
                             <td dir="ltr" class="text-start">{{ $donor->national_id }}</td>
                             <td>{{ $donor->lastDonation?->donated_at->format('Y-m-d') ?? __('donors.never') }}</td>

@@ -24,7 +24,7 @@
                         <dt class="col-6">{{ __('inventory.fields.status') }}</dt>
                         <dd class="col-6"><x-status-badge :status="$unit->status" /></dd>
                         <dt class="col-6">{{ __('inventory.fields.blood_type') }}</dt>
-                        <dd class="col-6">{{ $unit->bloodType->code }}</dd>
+                        <dd class="col-6"><bdi>{{ $unit->bloodType->code }}</bdi></dd>
                         <dt class="col-6">{{ __('inventory.fields.component') }}</dt>
                         <dd class="col-6">{{ $unit->component->label() }}</dd>
                         <dt class="col-6">{{ __('inventory.fields.volume_ml') }}</dt>

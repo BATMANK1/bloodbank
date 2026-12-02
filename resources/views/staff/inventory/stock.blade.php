@@ -20,7 +20,7 @@
             <tbody>
                 @foreach ($summary as $row)
                     <tr>
-                        <th scope="row">{{ $row['blood_type']->code }}</th>
+                        <th scope="row"><bdi>{{ $row['blood_type']->code }}</bdi></th>
                         @foreach ($components as $component)
                             @php($cell = $row['counts'][$component->value])
                             <td @class(['text-end', 'table-warning' => $cell['low']])>
@@ -30,7 +30,7 @@
                                     @else
                                         {{ $cell['count'] }}
                                     @endif
-                                    <span class="visually-hidden">: {{ __('inventory.view_units') }}, {{ $row['blood_type']->code }} {{ $component->label() }}</span>
+                                    <span class="visually-hidden">: {{ __('inventory.view_units') }}, <bdi>{{ $row['blood_type']->code }}</bdi> {{ $component->label() }}</span>
                                 </a>
                             </td>
                         @endforeach

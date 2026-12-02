@@ -45,7 +45,7 @@
                         <dt>{{ __('donors.fields.weight_kg') }}</dt>
                         <dd>{{ __('donors.kg', ['weight' => $donor->weight_kg]) }}</dd>
                         <dt>{{ __('donors.fields.blood_type') }}</dt>
-                        <dd class="mb-0">{{ $donor->bloodType?->code ?? __('donors.unknown') }}</dd>
+                        <dd class="mb-0"><bdi>{{ $donor->bloodType?->code ?? __('donors.unknown') }}</bdi></dd>
                     </dl>
                 </div>
             </section>

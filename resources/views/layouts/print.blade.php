@@ -6,6 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') · {{ __('app.name') }}</title>
+    @include('layouts.partials.a11y-head')
     @vite([$isRtl ? 'resources/css/app-rtl.css' : 'resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="print-page">

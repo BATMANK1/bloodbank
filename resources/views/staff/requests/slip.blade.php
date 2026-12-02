@@ -23,7 +23,7 @@
         <dt class="col-4">{{ __('blood_requests.fields.patient_reference') }}</dt>
         <dd class="col-8">{{ $bloodRequest->patient_reference ?? __('app.none') }}</dd>
         <dt class="col-4">{{ __('blood_requests.fields.blood_type_id') }}</dt>
-        <dd class="col-8">{{ $bloodRequest->bloodType->code }} · {{ $bloodRequest->component->label() }}</dd>
+        <dd class="col-8"><bdi>{{ $bloodRequest->bloodType->code }}</bdi> · {{ $bloodRequest->component->label() }}</dd>
         <dt class="col-4">{{ __('blood_requests.fields.urgency') }}</dt>
         <dd class="col-8">{{ $bloodRequest->urgency->label() }}</dd>
         <dt class="col-4">{{ __('blood_requests.fields.status') }}</dt>
@@ -45,7 +45,7 @@
             @foreach ($bloodRequest->bloodUnits as $unit)
                 <tr>
                     <th scope="row" class="fw-normal"><code>{{ $unit->unit_number }}</code></th>
-                    <td>{{ $unit->bloodType->code }}</td>
+                    <td><bdi>{{ $unit->bloodType->code }}</bdi></td>
                     <td>{{ $unit->component->label() }}</td>
                     <td class="text-end">{{ __('donors.ml', ['volume' => $unit->volume_ml]) }}</td>
                     <td>{{ $unit->expires_at->format('Y-m-d') }}</td>

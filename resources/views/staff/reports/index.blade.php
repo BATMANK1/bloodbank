@@ -57,9 +57,9 @@
                             <tr>
                                 @foreach ($table['columns'] as $key => $heading)
                                     @if ($loop->first)
-                                        <th scope="row" class="fw-normal">{{ $row[$key] }}</th>
+                                        <th scope="row" class="fw-normal"><bdi>{{ $row[$key] }}</bdi></th>
                                     @else
-                                        <td class="text-end">{{ $row[$key] }}</td>
+                                        <td class="text-end"><bdi>{{ $row[$key] }}</bdi></td>
                                     @endif
                                 @endforeach
                             </tr>

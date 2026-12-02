@@ -47,7 +47,7 @@
                 <select id="blood_type" name="blood_type" class="form-select">
                     <option value="">{{ __('blood_requests.any_blood_type') }}</option>
                     @foreach ($bloodTypes as $id => $code)
-                        <option value="{{ $id }}" @selected(request('blood_type') === (string) $id)>{{ $code }}</option>
+                        <option value="{{ $id }}" @selected(request('blood_type') === (string) $id)>{{ $code }}&lrm;</option>
                     @endforeach
                 </select>
             </div>
@@ -81,7 +81,7 @@
                         <tr>
                             <th scope="row" class="fw-normal"><a href="{{ route('blood-requests.show', $bloodRequest) }}"><code>{{ $bloodRequest->request_code }}</code></a></th>
                             <td>{{ $bloodRequest->hospital->name }}</td>
-                            <td>{{ $bloodRequest->bloodType->code }}</td>
+                            <td><bdi>{{ $bloodRequest->bloodType->code }}</bdi></td>
                             <td>{{ $bloodRequest->component->label() }}</td>
                             <td><x-status-badge :status="$bloodRequest->urgency" /></td>
                             <td class="text-nowrap">{{ $bloodRequest->needed_by->format('Y-m-d') }}</td>

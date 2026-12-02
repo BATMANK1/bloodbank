@@ -69,7 +69,7 @@
                             @foreach ($recentRequests as $bloodRequest)
                                 <tr>
                                     <th scope="row" class="fw-normal"><code>{{ $bloodRequest->request_code }}</code></th>
-                                    <td>{{ $bloodRequest->bloodType->code }}</td>
+                                    <td><bdi>{{ $bloodRequest->bloodType->code }}</bdi></td>
                                     <td>{{ $bloodRequest->component->label() }}</td>
                                     <td class="text-end">{{ $bloodRequest->units_requested }}</td>
                                     <td><x-status-badge :status="$bloodRequest->status" /></td>

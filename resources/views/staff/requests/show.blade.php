@@ -17,7 +17,7 @@
             @endcan
             @can('fulfil', $bloodRequest)
                 <a href="{{ route('blood-requests.preview', $bloodRequest) }}" class="btn btn-primary">
-                    <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>{{ __('blood_requests.fulfil') }}
+                    <i class="bi bi-box-arrow-right bi-flip-rtl me-1" aria-hidden="true"></i>{{ __('blood_requests.fulfil') }}
                 </a>
             @endcan
             @if ($issued > 0)
@@ -58,7 +58,7 @@
                             @endcan
                         </dd>
                         <dt class="col-6">{{ __('blood_requests.fields.blood_type_id') }}</dt>
-                        <dd class="col-6">{{ $bloodRequest->bloodType->code }}</dd>
+                        <dd class="col-6"><bdi>{{ $bloodRequest->bloodType->code }}</bdi></dd>
                         <dt class="col-6">{{ __('blood_requests.fields.component') }}</dt>
                         <dd class="col-6">{{ $bloodRequest->component->label() }}</dd>
                         <dt class="col-6">{{ __('blood_requests.fields.units_requested') }}</dt>
@@ -113,7 +113,7 @@
                                             <code>{{ $unit->unit_number }}</code>
                                         @endcan
                                     </th>
-                                    <td>{{ $unit->bloodType->code }}</td>
+                                    <td><bdi>{{ $unit->bloodType->code }}</bdi></td>
                                     <td>{{ $unit->expires_at->format('Y-m-d') }}</td>
                                     <td>{{ $unit->issued_at?->format('Y-m-d H:i') }}</td>
                                 </tr>

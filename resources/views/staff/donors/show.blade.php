@@ -29,7 +29,7 @@
                         <dt>{{ __('donors.fields.donor_code') }}</dt>
                         <dd><code>{{ $donor->donor_code }}</code></dd>
                         <dt>{{ __('donors.fields.blood_type') }}</dt>
-                        <dd>{{ $donor->bloodType?->code ?? __('donors.unknown') }}</dd>
+                        <dd><bdi>{{ $donor->bloodType?->code ?? __('donors.unknown') }}</bdi></dd>
                         <dt>{{ __('donors.fields.national_id') }}</dt>
                         <dd dir="ltr" class="text-start">{{ $donor->national_id }}</dd>
                         <dt>{{ __('donors.fields.gender') }}</dt>

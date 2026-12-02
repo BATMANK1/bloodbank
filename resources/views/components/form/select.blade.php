@@ -1,6 +1,7 @@
 {{--
     <select> with its label, optional help text and validation error.
     $options is a value => label array, for example SomeEnum::options().
+    Each label ends with &lrm; so codes like "A+" keep their order in Arabic (RTL).
 --}}
 @props([
     'name',
@@ -37,7 +38,7 @@
             <option value="">{{ $placeholder }}</option>
         @endif
         @foreach ($options as $optionValue => $optionLabel)
-            <option value="{{ $optionValue }}" @selected($selected === (string) $optionValue)>{{ $optionLabel }}</option>
+            <option value="{{ $optionValue }}" @selected($selected === (string) $optionValue)>{{ $optionLabel }}&lrm;</option>
         @endforeach
     </select>
     @if ($help)

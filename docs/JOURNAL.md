@@ -235,3 +235,49 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code built this phase from `docs/PHASES.md` in autopilot mode and checked the pages and CSV export live on MySQL.
+
+## 2026-12-02: Phase 8, Arabic, RTL and accessibility
+**Done**
+- **Choosing the language**:
+  - `SetLocale` middleware (web group): session → user's saved `locale` → default `en`. Carbon follows the same locale, so chart month names are translated.
+  - `LocaleController` + `SwitchLocaleRequest`: a POST to `/locale` (guests too) saves the choice in the session and, when logged in, on the user. The page then reloads.
+  - The language switcher in the app and guest navbars is a list of small forms. The active language is marked, and each option has its own `lang` attribute.
+- **Arabic**:
+  - Every file in `lang/ar` was translated: interface, enum labels, notifications, flash messages, the full `validation.php`, pagination and passwords.
+  - New `lang/en.json` / `lang/ar.json` for framework texts (pagination summary, password-reset email).
+  - Arabic pages use `<html lang="ar" dir="rtl">` and the RTL Bootstrap build.
+- **RTL fixes**:
+  - Direction icons are mirrored (`bi-flip-rtl`).
+  - Blood type codes are wrapped in `<bdi>` (and `&lrm;` in select options), because the browser otherwise shows "A+" as "+A".
+  - The chart canvas keeps `dir="ltr"` while the axes are mirrored.
+- **Accessibility menu**:
+  - "Larger text" and "High contrast" switches, saved in `localStorage`.
+  - They are applied as classes on `<html>` by a small inline script in `<head>`, so there is no flash.
+  - CSS for both modes is in `theme.css`.
+- **Navbar**:
+  - Order per SPEC §9: app name, language, accessibility, notifications, user.
+  - All dropdown toggles are now `<button>` elements.
+  - On phones the app name collapses to its icon (still read by screen readers).
+- **Accessibility audit** of every page, written up in `docs/A11Y_CHECKLIST.md`. The base components already met most rules (labels, `aria-describedby`/`aria-invalid`, captions, `th scope`, colour + icon + text badges, labelled modals, skip link). Fixes:
+  - the stat-card icon now has `aria-hidden`;
+  - the donor's cancel button names the date in hidden text;
+  - the guest layout gained a labelled nav with both menus;
+  - bigger tap targets on phones;
+  - request codes no longer wrap.
+- **Mobile**: checked at 375px. The sidebar is an offcanvas, tables scroll sideways, and form columns stack.
+
+**Problems and solutions**
+- The first Blade scan for hard-coded English flagged hundreds of false positives. Its tag regex stopped at the `>` of `->` inside attributes, and bound attributes like `:placeholder="__(...)"` were counted. It now skips quoted attribute values and bound attributes. A planted test file proved it still catches real English text and labels.
+- Screenshots (headless Chrome) of the Arabic dashboard showed blood types as "+A". This is the Unicode bidi algorithm: the "+" at the end takes the RTL direction. Fixed with `<bdi>`.
+- Headless Chrome on Windows won't open a window narrower than about 500px, so a "375px" screenshot looked like overflow. Loading the page in a 375px-wide iframe gave the real phone layout, which fits.
+- The `attributes => []` entry of `validation.php` broke the "is it translated" test (an array, not a string). The test now skips non-string values.
+
+**Tests** (253 in total, 15 new)
+- `LocalizationTest` (11):
+  - English/LTR is the default; a guest can switch to Arabic (RTL CSS loaded); a logged-in switch is saved on the user; the saved language is used in a new session; the session choice wins; an unknown language is rejected.
+  - Enum labels, validation and Carbon follow the language; the navbar order.
+  - en and ar have identical keys (PHP + JSON); no Arabic value is left in English; no hard-coded English in Blade.
+- `AccessibilityTest` (4): captions and `th scope` everywhere, a label for every field, `aria-hidden` on icons and alt text on images, and both menus on guest pages.
+
+**AI use**
+- Claude Code built this phase from `docs/PHASES.md` in autopilot mode, wrote the Arabic translations, and checked RTL and the 375px layout with headless-Chrome screenshots. A native speaker should still proofread the Arabic (see Human checks).

@@ -71,7 +71,7 @@
                         <p><x-status-badge :status="$donation->screening->result" /></p>
                         <dl class="row mb-2">
                             <dt class="col-6">{{ __('screenings.fields.blood_type') }}</dt>
-                            <dd class="col-6">{{ $donation->screening->bloodType->code }}</dd>
+                            <dd class="col-6"><bdi>{{ $donation->screening->bloodType->code }}</bdi></dd>
                             <dt class="col-6">{{ __('screenings.fields.tested_at') }}</dt>
                             <dd class="col-6">{{ $donation->screening->tested_at->format('Y-m-d H:i') }}</dd>
                             <dt class="col-6">{{ __('screenings.fields.tested_by') }}</dt>

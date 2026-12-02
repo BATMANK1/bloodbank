@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · {{ __('app.name') }}</title>
+    @include('layouts.partials.a11y-head')
     @vite([$isRtl ? 'resources/css/app-rtl.css' : 'resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
@@ -22,11 +23,12 @@
                 </button>
 
                 <a class="navbar-brand fw-semibold" href="{{ route('dashboard') }}">
-                    <i class="bi bi-droplet-fill me-1" aria-hidden="true"></i>{{ __('app.name') }}
+                    <i class="bi bi-droplet-fill me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">{{ __('app.name') }}</span><span class="visually-hidden d-sm-none">{{ __('app.name') }}</span>
                 </a>
 
-                <ul class="navbar-nav ms-auto align-items-center">
+                <ul class="navbar-nav ms-auto align-items-center flex-wrap justify-content-end">
                     @include('layouts.partials.language-switcher')
+                    @include('layouts.partials.accessibility-menu')
 
                     <li class="nav-item">
                         <a href="{{ route('notifications.index') }}" class="nav-link position-relative px-2" @if (request()->routeIs('notifications.*')) aria-current="page" @endif>
@@ -39,11 +41,11 @@
                     </li>
 
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="nav-link dropdown-toggle border-0 bg-transparent" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
                             <span class="d-none d-sm-inline">{{ auth()->user()->name }}</span>
                             <span class="visually-hidden d-sm-none">{{ __('app.account_menu') }}</span>
-                        </a>
+                        </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><span class="dropdown-item-text small text-body-secondary">{{ auth()->user()->email }}</span></li>
                             <li><hr class="dropdown-divider"></li>
@@ -58,7 +60,7 @@
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="dropdown-item">
-                                        <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{{ __('auth.logout') }}
+                                        <i class="bi bi-box-arrow-right bi-flip-rtl me-2" aria-hidden="true"></i>{{ __('auth.logout') }}
                                     </button>
                                 </form>
                             </li>

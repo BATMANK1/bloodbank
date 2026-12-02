@@ -150,3 +150,66 @@
         break-inside: avoid;
     }
 }
+
+/* Accessibility menu options (classes on <html>, saved in localStorage) */
+html.a11y-large-text {
+    font-size: 118.75%;
+}
+
+html.a11y-high-contrast body {
+    background: #fff !important;
+    color: #000;
+}
+
+html.a11y-high-contrast .text-body-secondary,
+html.a11y-high-contrast .text-muted,
+html.a11y-high-contrast .form-text {
+    color: #000 !important;
+}
+
+html.a11y-high-contrast a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item) {
+    color: #00308f;
+    text-decoration: underline;
+}
+
+html.a11y-high-contrast .card,
+html.a11y-high-contrast .form-control,
+html.a11y-high-contrast .form-select,
+html.a11y-high-contrast .table {
+    border-color: #000 !important;
+}
+
+html.a11y-high-contrast .btn {
+    border-width: 2px;
+}
+
+html.a11y-high-contrast .navbar-bb {
+    background: #000 !important;
+}
+
+html.a11y-high-contrast :focus-visible {
+    outline: 3px solid #000 !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #ffd400 !important;
+}
+
+.a11y-menu {
+    min-width: 14rem;
+}
+
+/* Bigger tap targets on small screens */
+@media (max-width: 575.98px) {
+    .btn-sm {
+        min-height: 2.5rem;
+        padding-inline: 0.75rem;
+    }
+
+    .table .btn-sm {
+        min-height: 2.25rem;
+    }
+}
+
+/* Icons that point in a reading direction are mirrored in RTL */
+[dir="rtl"] .bi-flip-rtl::before {
+    transform: scaleX(-1);
+}

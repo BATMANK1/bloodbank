@@ -131,6 +131,6 @@ class DashboardTest extends TestCase
             ->get('/dashboard')
             ->assertSee(__('dashboard.charts.stock_summary', ['total' => 4]))
             ->assertSee('aria-controls="chart-stock-table"', false)
-            ->assertSeeInOrder(['<th scope="row" class="fw-normal">B-</th>', '<td class="text-end">4</td>'], false);
+            ->assertSeeInOrder(['<th scope="row" class="fw-normal"><bdi>B-</bdi></th>', '<td class="text-end">4</td>'], false);
     }
 }

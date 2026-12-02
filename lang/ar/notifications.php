@@ -1,22 +1,22 @@
 <?php
 
 return [
-    'title' => 'Notifications',
-    'list_caption' => 'Your notifications, newest first',
-    'empty' => 'You have no notifications.',
-    'mark_all_read' => 'Mark all as read',
-    'all_read' => 'All notifications are marked as read.',
-    'unread' => 'Unread',
-    'read' => 'Read',
-    'unread_count' => '{0} no unread|{1} 1 unread|[2,*] :count unread',
-    'open' => 'Open',
+    'title' => 'الإشعارات',
+    'list_caption' => 'إشعاراتك، الأحدث أولًا',
+    'empty' => 'لا توجد لديك إشعارات.',
+    'mark_all_read' => 'تحديد الكل كمقروء',
+    'all_read' => 'تم تحديد جميع الإشعارات كمقروءة.',
+    'unread' => 'غير مقروء',
+    'read' => 'مقروء',
+    'unread_count' => '{0} لا توجد إشعارات غير مقروءة|{1} إشعار واحد غير مقروء|[2,*] :count غير مقروءة',
+    'open' => 'فتح',
 
-    'appointment_confirmed' => 'Your appointment on :date has been confirmed. See you there!',
-    'appointment_cancelled' => 'Your appointment on :date has been cancelled. You can book a new one.',
-    'donation_approved' => 'Thank you! Your donation of :date has been approved and can now help patients.',
-    'emergency_request' => 'Emergency request :code from :hospital: :units units for blood type :type.',
-    'low_stock' => 'Low stock in :count blood type and component pairs: :items.',
+    'appointment_confirmed' => 'تم تأكيد موعدك بتاريخ :date. نراك هناك!',
+    'appointment_cancelled' => 'تم إلغاء موعدك بتاريخ :date. يمكنك حجز موعد جديد.',
+    'donation_approved' => 'شكرًا لك! تم اعتماد تبرعك بتاريخ :date وأصبح بإمكانه مساعدة المرضى.',
+    'emergency_request' => 'طلب طارئ :code من :hospital: عدد :units وحدات من فصيلة :type.',
+    'low_stock' => 'نقص في المخزون في :count من أزواج الفصيلة والمكوّن: :items.',
 
-    'low_stock_none' => 'No blood type is low on stock. No notification sent.',
-    'low_stock_sent' => 'Low stock in :count pairs. Notified :users users.',
+    'low_stock_none' => 'لا توجد فصيلة منخفضة المخزون. لم يُرسل أي إشعار.',
+    'low_stock_sent' => 'نقص في :count من الأزواج. تم إشعار :users من المستخدمين.',
 ];

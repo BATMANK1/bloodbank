@@ -79,9 +79,9 @@
                         <tbody>
                             @foreach ($data['requests_to_fulfil'] as $row)
                                 <tr>
-                                    <th scope="row" class="fw-normal"><a href="{{ route('blood-requests.show', $row['id']) }}"><code>{{ $row['request_code'] }}</code></a></th>
+                                    <th scope="row" class="fw-normal text-nowrap"><a href="{{ route('blood-requests.show', $row['id']) }}"><code>{{ $row['request_code'] }}</code></a></th>
                                     <td>{{ $row['hospital'] }}</td>
-                                    <td>{{ $row['blood_type'] }} {{ $row['component'] }}</td>
+                                    <td><bdi>{{ $row['blood_type'] }}</bdi> {{ $row['component'] }}</td>
                                     <td><x-status-badge :status="App\Enums\RequestUrgency::from($row['urgency'])" /></td>
                                     <td>{{ __('blood_requests.progress', ['issued' => $row['issued'], 'requested' => $row['requested']]) }}</td>
                                 </tr>
@@ -111,8 +111,8 @@
                         <tbody>
                             @foreach ($data['expiring_units'] as $row)
                                 <tr>
-                                    <th scope="row" class="fw-normal"><a href="{{ route('blood-units.show', $row['id']) }}"><code>{{ $row['unit_number'] }}</code></a></th>
-                                    <td>{{ $row['blood_type'] }} {{ $row['component'] }}</td>
+                                    <th scope="row" class="fw-normal text-nowrap"><a href="{{ route('blood-units.show', $row['id']) }}"><code>{{ $row['unit_number'] }}</code></a></th>
+                                    <td><bdi>{{ $row['blood_type'] }}</bdi> {{ $row['component'] }}</td>
                                     <td class="text-nowrap">{{ $row['expires_at'] }}</td>
                                 </tr>
                             @endforeach

@@ -41,7 +41,7 @@
                             <td class="text-end">
                                 @if ($appointment->status->isOpen() && $appointment->scheduled_at->isFuture())
                                     <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancel-appointment-{{ $appointment->id }}">
-                                        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>{{ __('appointments.cancel') }}
+                                        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>{{ __('appointments.cancel') }}<span class="visually-hidden">: {{ $appointment->scheduled_at->format('Y-m-d H:i') }}</span>
                                     </button>
                                 @endif
                             </td>

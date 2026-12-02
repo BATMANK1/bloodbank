@@ -73,4 +73,10 @@ return [
     /** Cities offered in forms and used by the seeders. */
     'cities' => ['Yanbu', 'Jeddah', 'Riyadh', 'Madinah', 'Makkah', 'Dammam', 'Taif', 'Tabuk', 'Abha'],
 
+    /** Languages of the interface: code => name written in that language. */
+    'locales' => [
+        'en' => 'English',
+        'ar' => 'العربية',
+    ],
+
 ];

@@ -9,6 +9,7 @@ use App\Http\Controllers\Donor\AppointmentController as MyAppointmentController;
 use App\Http\Controllers\Donor\DonationController as MyDonationController;
 use App\Http\Controllers\Donor\EligibilityController as MyEligibilityController;
 use App\Http\Controllers\Donor\ProfileController as MyProfileController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\AppointmentController;
@@ -29,6 +30,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::redirect('/', '/dashboard');
+
+// Language switcher (guests too: the login page has it)
+Route::post('/locale', LocaleController::class)->name('locale.switch');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)
