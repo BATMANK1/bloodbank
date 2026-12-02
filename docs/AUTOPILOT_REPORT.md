@@ -12,6 +12,10 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 2. Database schema, models, seeders | done | `df532ab` | 59 |
 | 3. Admin area | done | `08b3a7f` | 101 |
 | 4. Donors and appointments | done | `721811c` | 160 |
+| 5. Donations, screening, inventory | done | see `git log` ("Phase 5: donations, screening, inventory") | 192 |
+| 6. Blood requests and notifications | not started | - | - |
+| 7. Dashboards and reports | not started | - | - |
+| 8. Arabic, RTL, accessibility | not started | - | - |
 
 ## Decisions to review
 
@@ -67,6 +71,19 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - "Record donation" opens a placeholder page at `/donations/create?appointment=ID` (`donations.record`). Phase 5 replaces it.
 - The Arabic language files are still copies of the English ones (translations come with the Arabic/RTL phase).
 
+**Phase 5**
+- **Refused donations are not stored.** Low hemoglobin (or any other eligibility problem on the day) shows the reasons on the form. Only low hemoglobin defers the donor (30 days, reason "Low hemoglobin at donation"). The appointment stays as it was, so staff can cancel it or try again.
+- **The weight measured at donation** is used for the weight rule and saved on the donor profile.
+- **Recording from an appointment** needs a *confirmed* appointment of the same donor without a donation. Pending appointments must be confirmed first (or the donation recorded as a walk-in).
+- **Walk-in search** finds existing donors only. A new walk-in donor is registered under Donors first.
+- **Unit "status history"** is built from the unit's own dates (collected, added to stock, issued, discarded, expired). No extra history table was added.
+- **Component volumes**: separated whole blood uses `component_volume_ml` from config (red cells 280, plasma 220, platelets 50 ml). Plasma/platelet donations give one unit with the donation's own volume.
+- **Expiry** counts from the collection time (`donated_at`), not from the screening time.
+- **Screening shows a blood-type dropdown preset** to the donor's known type (empty for first-time donors). A different confirmed type overwrites the donor's type.
+- **Low stock** in the stock summary is any blood type + component with fewer than 5 available, unexpired units, including 0. With 8 types × 4 components, many cells are "low" on the demo data. That is expected; dashboards (Phase 7) will summarise it.
+- `inventory.manage` can discard available or reserved units only (issued/expired/discarded are final → 403).
+- The unit page shows only the donor code, never the donor's name or national ID. The staff donation page (`donations.view-all`) does show the donor's name.
+
 ## Blocked
 
 Nothing so far.
@@ -104,6 +121,14 @@ Nothing so far.
 - As tech@: Appointments → Today/Upcoming/Past tabs, confirm a pending one, check "Record donation" appears and opens the placeholder page.
 - Try `/my/appointments/{id}/cancel` with another donor's appointment id (e.g. from the staff list) while logged in as donor@: expect 403. (Covered by tests too.)
 
+**Phase 5**
+- As tech@: Appointments → confirm a pending appointment → "Record donation". Enter hemoglobin 12.0 for a female donor (refused, donor deferred 30 days) and check the donor page.
+- Record a walk-in donation with normal vitals (hemoglobin 14), then Screening → enter results with "Separate" and check the three new units in Inventory (expiry dates +42 / +365 / +5 days).
+- Screen another donation with one reactive marker: the donation is rejected, the donor is deferred for a year, and no units appear.
+- Inventory: filter "Expiring within 7 days", open a unit, change its storage location, discard it with a reason. Check the stock summary marks low cells with the icon and "(low)", not only with colour.
+- Run `php artisan bloodbank:expire-units` and `php artisan schedule:list` (00:10 daily).
+- As donor@: My donations shows the history with a thank-you note and no lab details.
+
 ## How to try it
 
 | Feature | Account |
@@ -116,3 +141,5 @@ Nothing so far.
 | Blood drives as a donor (no booking list) | `donor@bloodbank.test` |
 | Donors list, walk-in registration, donor page, deferrals, appointments list | `tech@bloodbank.test` (delete donor: `admin@bloodbank.test`) |
 | My eligibility, My appointments (book/cancel), My donor profile | `donor@bloodbank.test` or `donor2@bloodbank.test` |
+| Record donation, screening, donations list, inventory, stock summary | `tech@bloodbank.test` |
+| My donations | `donor@bloodbank.test` |

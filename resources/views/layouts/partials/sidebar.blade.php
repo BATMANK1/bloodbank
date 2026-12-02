@@ -10,11 +10,14 @@
     <ul class="nav nav-pills flex-column gap-1">
         <x-nav-link route="my.eligibility" icon="heart-pulse" :label="__('app.nav.my_eligibility')" />
         <x-nav-link route="my.appointments.index" active="my.appointments.*" icon="calendar-check" :label="__('app.nav.my_appointments')" />
+        @can('donations.view-own')
+            <x-nav-link route="my.donations.index" icon="droplet" :label="__('app.nav.my_donations')" />
+        @endcan
         <x-nav-link route="my.profile.edit" icon="person-vcard" :label="__('app.nav.my_donor_profile')" />
     </ul>
 @endcan
 
-@canany(['donors.view', 'appointments.view-all'])
+@canany(['donors.view', 'appointments.view-all', 'donations.view-all', 'screenings.record'])
     <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.donors_section') }}</h3>
     <ul class="nav nav-pills flex-column gap-1">
         @can('donors.view')
@@ -23,8 +26,22 @@
         @can('appointments.view-all')
             <x-nav-link route="appointments.index" active="appointments.*" icon="calendar-week" :label="__('app.nav.appointments')" />
         @endcan
+        @can('donations.view-all')
+            <x-nav-link route="donations.index" active="donations.*" icon="droplet-fill" :label="__('app.nav.donations')" />
+        @endcan
+        @can('screenings.record')
+            <x-nav-link route="screenings.index" active="screenings.*" icon="clipboard2-pulse" :label="__('app.nav.screenings')" />
+        @endcan
     </ul>
 @endcanany
+
+@can('inventory.view')
+    <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.inventory_section') }}</h3>
+    <ul class="nav nav-pills flex-column gap-1">
+        <x-nav-link route="blood-units.index" active="blood-units.index" icon="box-seam" :label="__('app.nav.inventory')" />
+        <x-nav-link route="blood-units.stock" icon="grid-3x3" :label="__('app.nav.stock')" />
+    </ul>
+@endcan
 
 @canany(['drives.view', 'hospitals.view', 'inventory.view'])
     <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.blood_bank') }}</h3>

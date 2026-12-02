@@ -61,6 +61,12 @@ return [
         'my_eligibility' => 'My eligibility',
         'my_appointments' => 'My appointments',
         'my_donor_profile' => 'My donor profile',
+        'my_donations' => 'My donations',
+        'donations' => 'Donations',
+        'screenings' => 'Screening',
+        'inventory_section' => 'Inventory',
+        'inventory' => 'Blood units',
+        'stock' => 'Stock summary',
     ],
 
     'dashboard' => [

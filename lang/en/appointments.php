@@ -46,7 +46,4 @@ return [
         'no_show_future' => 'An appointment can only be marked as a no-show after its time has passed.',
     ],
 
-    'placeholder_title' => 'Record a donation',
-    'placeholder_text' => 'The donation form (vitals, donation type and eligibility check) is built in the next phase.',
-    'placeholder_for' => 'For appointment of :name (:code) on :date.',
 ];

@@ -131,3 +131,29 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code built this phase from `docs/PHASES.md` in autopilot mode and smoke-tested every new page over HTTP with each test account.
+
+---
+
+## 2026-12-02: Phase 5, donations, screening and inventory
+**Done**
+- **Record a donation** (`donations.record`): from a confirmed appointment ("Record donation" button) or as a walk-in after a donor search (name, national ID, donor code). The form takes the donation type, an optional volume (default from config) and the vitals. `DonationService::record()` checks eligibility today with the weight measured today, then the hemoglobin rule. A refusal stores no donation and shows the reasons; for low hemoglobin the donor is deferred for 30 days. On success the donation is `collected` and the appointment becomes `completed`.
+- **Screening** (`screenings.record`): a list of collected donations waiting for results, and a form with the confirmed blood type, the five reactive markers and, for whole blood, "keep whole" or "separate into red cells + plasma + platelets".
+- **InventoryService::recordScreening()** does everything in one transaction with the donation row locked. If the screening passes, the donation is approved, the donor's blood type is set and units are created (unit number `BU-2026-000123`, expiry = collection time + shelf life from config). If it fails, the donation is rejected, no units are created and the donor is deferred for 365 days with reason "Screening".
+- **Inventory** (`inventory.view` / `inventory.manage`): a units list with filters (blood type, component, status, expiring within N days), unit number search and an "Expires soon" badge. The unit page shows the donation, the donor code only, a status history and the storage location (editable), and has a discard dialog that needs a reason. The stock summary shows blood type × component available counts, with low-stock cells marked by an icon, the text "(low)" and a background colour.
+- `php artisan bloodbank:expire-units` marks available/reserved units past expiry as expired and prints the count. It is scheduled daily at 00:10.
+- **Donation pages**: a staff list (`donations.view-all`) with status, type, date-range and donor filters, plus a detail page with vitals, screening and units. "My donations" for donors (`donations.view-own`) shows date, type, volume, a donor-friendly status ("Being tested", "Approved, thank you!", "Please contact the blood bank") and a thank-you note. It never loads the screening.
+
+**Problems and solutions**
+- A refused donation must not be saved, but the low-hemoglobin deferral must be. The deferral is saved first, and then `DonationRefusedException` is thrown outside any transaction. The controller catches it and shows the reasons.
+- SPEC asks for a unit "status history", but there is no history table. The history is built from the unit's own dates (collected, added to stock, issued, discarded, expired). This was enough without a new table.
+- A shell heredoc with apostrophes failed again. The controllers were written with the editor instead.
+- Live check on MySQL: screening a whole-blood donation with "separate" created three units with expiry dates of +42, +365 and +5 days.
+
+**Tests** (192 in total, 32 new, in `tests/Feature/Donations`)
+- `RecordDonationTest` (10): 403 for donors, donor search, walk-in recorded with default volume and today's weight, appointment completed, pending/other donor's appointment refused, low hemoglobin refused and deferred 30 days, reasons shown, not-eligible refusal without deferral, vitals validation, list filters.
+- `ScreeningTest` (9): waiting list, whole blood kept whole gives 1 unit expiring in 35 days, separation gives 3 units with 42/365/5 days, plasma/platelets give one unit, failed gives no units with a rejected donation and a 365-day deferral, no double screening, validation, 403s, separation only offered for whole blood.
+- `InventoryTest` (9): 403s, filters and search, unit page without donor personal data, discard, discard validation and final units, storage location, stock summary counts and low flags, expire command, schedule.
+- `MyDonationsTest` (4): own donations only, no screening details, 403 on the staff page, staff can't open "My donations".
+
+**AI use**
+- Claude Code built this phase from `docs/PHASES.md` in autopilot mode, smoke-tested every page over HTTP and screened one donation live on MySQL.

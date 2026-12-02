@@ -6,13 +6,16 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Donor\AppointmentController as MyAppointmentController;
+use App\Http\Controllers\Donor\DonationController as MyDonationController;
 use App\Http\Controllers\Donor\EligibilityController as MyEligibilityController;
 use App\Http\Controllers\Donor\ProfileController as MyProfileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\AppointmentController;
 use App\Http\Controllers\Staff\BloodTypeController;
+use App\Http\Controllers\Staff\BloodUnitController;
 use App\Http\Controllers\Staff\DonationController;
 use App\Http\Controllers\Staff\DonorController;
+use App\Http\Controllers\Staff\ScreeningController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -81,16 +84,40 @@ Route::middleware('auth')->group(function () {
         Route::patch('/appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])->name('appointments.no-show');
     });
 
-    // Staff: record a donation (placeholder until Phase 5)
-    Route::get('/donations/create', [DonationController::class, 'create'])
-        ->middleware('can:donations.record')
-        ->name('donations.create');
+    // Staff: donations
+    Route::middleware('can:donations.record')->group(function () {
+        Route::get('/donations/create', [DonationController::class, 'create'])->name('donations.create');
+        Route::post('/donations', [DonationController::class, 'store'])->name('donations.store');
+    });
+    Route::middleware('can:donations.view-all')->group(function () {
+        Route::get('/donations', [DonationController::class, 'index'])->name('donations.index');
+        Route::get('/donations/{donation}', [DonationController::class, 'show'])->name('donations.show');
+    });
+
+    // Staff: lab screening
+    Route::middleware('can:screenings.record')->group(function () {
+        Route::get('/screenings', [ScreeningController::class, 'index'])->name('screenings.index');
+        Route::get('/donations/{donation}/screening', [ScreeningController::class, 'create'])->name('screenings.create');
+        Route::post('/donations/{donation}/screening', [ScreeningController::class, 'store'])->name('screenings.store');
+    });
+
+    // Staff: inventory (BloodUnitPolicy checks inventory.manage)
+    Route::middleware('can:inventory.view')->group(function () {
+        Route::get('/inventory', [BloodUnitController::class, 'index'])->name('blood-units.index');
+        Route::get('/inventory/stock', [BloodUnitController::class, 'stock'])->name('blood-units.stock');
+        Route::get('/inventory/{blood_unit}', [BloodUnitController::class, 'show'])->name('blood-units.show');
+        Route::patch('/inventory/{blood_unit}/discard', [BloodUnitController::class, 'discard'])->name('blood-units.discard');
+        Route::patch('/inventory/{blood_unit}/storage', [BloodUnitController::class, 'updateStorage'])->name('blood-units.storage');
+    });
 
     // Donor portal: always the logged-in donor's own data (DonorPolicy::usePortal)
     Route::prefix('my')->name('my.')->group(function () {
         Route::get('/profile', [MyProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [MyProfileController::class, 'update'])->name('profile.update');
         Route::get('/eligibility', MyEligibilityController::class)->name('eligibility');
+        Route::get('/donations', [MyDonationController::class, 'index'])
+            ->middleware('can:donations.view-own')
+            ->name('donations.index');
 
         Route::middleware('can:appointments.book-own')->group(function () {
             Route::get('/appointments', [MyAppointmentController::class, 'index'])->name('appointments.index');
