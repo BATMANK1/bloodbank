@@ -102,6 +102,19 @@ class BloodDriveManagementTest extends TestCase
         $this->get(route('blood-drives.index', ['search' => 'Small']))->assertSee('Small drive')->assertDontSee('Other drive');
     }
 
+    public function test_list_marks_only_drives_in_progress_as_active_now(): void
+    {
+        BloodDrive::factory()->active()->create(['title' => 'Running drive']);
+        BloodDrive::factory()->create(['title' => 'Future drive']);
+        BloodDrive::factory()->completed()->create(['title' => 'Past drive']);
+
+        $response = $this->actingAs($this->admin)->get(route('blood-drives.index'))->assertOk();
+
+        $this->assertSame(1, substr_count($response->getContent(), __('drives.active_now')));
+        $this->get(route('blood-drives.index', ['search' => 'Future']))->assertDontSee(__('drives.active_now'));
+        $this->get(route('blood-drives.index', ['search' => 'Running']))->assertSee(__('drives.active_now'));
+    }
+
     public function test_admin_plans_a_drive(): void
     {
         $this->actingAs($this->admin)->get(route('blood-drives.create'))->assertOk();

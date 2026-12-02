@@ -111,6 +111,20 @@ class SoapServiceTest extends TestCase
         $this->assertSame($technician->id, $request->requested_by);
     }
 
+    public function test_the_service_is_stateless_and_sets_no_cookies(): void
+    {
+        $answer = $this->soap('GetBloodStock', '', $this->tokenFor('technician'));
+        $fault = $this->soap('GetBloodStock', '', null);
+        $wsdl = $this->get('/soap/bloodbank?wsdl');
+
+        foreach ([$answer, $fault, $wsdl] as $response) {
+            $this->assertFalse($response->headers->has('Set-Cookie'), 'A SOAP response must not set cookies.');
+            $this->assertEmpty($response->headers->getCookies());
+        }
+        $answer->assertOk();
+        $wsdl->assertOk();
+    }
+
     public function test_a_missing_or_bad_token_returns_client_authentication(): void
     {
         $this->assertFault($this->soap('GetBloodStock', '', null), 'Client.Authentication');
@@ -118,6 +132,9 @@ class SoapServiceTest extends TestCase
 
         $inactive = $this->userWithRole('technician', ['is_active' => false]);
         $this->assertFault($this->soap('GetBloodStock', '', $inactive->createToken('test')->plainTextToken), 'Client.Authentication');
+
+        $expired = $this->userWithRole('technician')->createToken('test', ['*'], now()->subMinute());
+        $this->assertFault($this->soap('GetBloodStock', '', $expired->plainTextToken), 'Client.Authentication');
     }
 
     public function test_a_donor_gets_client_forbidden_for_every_operation(): void

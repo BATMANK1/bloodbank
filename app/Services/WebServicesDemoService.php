@@ -23,8 +23,10 @@ use Symfony\Component\HttpFoundation\Response;
  * APP_URL, and records what went over the wire (SPEC §7 Web Services Demo,
  * also used by `php artisan soap:demo`).
  *
- * Each call uses a temporary Sanctum token of the user, deleted right after
- * the call. The token is masked in everything that is shown.
+ * Each call uses a temporary Sanctum token of the user, valid for one minute
+ * and deleted right after the call, so no demo tokens pile up (token ids still
+ * go up: MySQL never reuses an auto-increment id). The token is masked in
+ * everything that is shown.
  *
  * @phpstan-type DemoCall array{
  *     panel: string,
@@ -63,6 +65,9 @@ class WebServicesDemoService
     ];
 
     private const TOKEN_NAME = 'web-services-demo';
+
+    /** A demo token is deleted after its call; the expiry is a safety net if the delete never runs. */
+    private const TOKEN_MINUTES = 1;
 
     public function __construct(private ApiTokenService $tokens, private Wsdl $wsdl) {}
 
@@ -229,7 +234,7 @@ class WebServicesDemoService
      */
     private function withTemporaryToken(User $user, bool $withToken, Closure $call): mixed
     {
-        $token = $withToken ? $this->tokens->create($user, self::TOKEN_NAME) : null;
+        $token = $withToken ? $this->tokens->create($user, self::TOKEN_NAME, now()->addMinutes(self::TOKEN_MINUTES)) : null;
 
         try {
             return $call($token?->plainTextToken);

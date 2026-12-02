@@ -491,3 +491,32 @@ Done after Phase 14: the phase was blocked until PHP's `soap` extension was enab
 
 **AI use**
 - Claude Code wrote the plan (approved before building), checked PHP's SoapServer behaviour with a small experiment before writing the handler, and wrote the code, tests and documents.
+
+## 2026-12-02: Fixes from manual testing (timezone, stateless SOAP, demo tokens, error pages, dashboard polish)
+
+**Done**
+- **Timezone**: `config/app.php` reads `APP_TIMEZONE` (default `Asia/Riyadh`), also set in `.env` and `.env.example`. The date rules already used `now()`/`today()`, so they all follow the app timezone: booking only in the future, no-show only after the appointment time, unit expiry, "tomorrow" reminders, and the scheduler (00:10, 08:00 and 18:00 are now Riyadh times, checked with `schedule:list`). API, MCP and SOAP timestamps end in `+03:00`; `docs/API.md` examples updated.
+- `AppointmentService::book()` converts the time to the app timezone first. Before, an API booking sent as `2026-12-05T07:00:00Z` was saved as 07:00 local time instead of 10:00.
+- **Stateless SOAP**: the two SOAP routes moved from `routes/web.php` to `routes/soap.php`, loaded in `bootstrap/app.php` (`then:`) with only `SetApiLocale`, plus `throttle:api` on the POST. No `web` group means no session, no cookies (`XSRF-TOKEN`, session) and no CSRF check, so the `soap/*` CSRF exception was removed.
+- **Demo tokens**: checked first. `WebServicesDemoService` already deleted each temporary token in a `finally` block, and the database had 0 tokens; the ids keep going up only because MySQL never reuses an auto-increment id. Hardened anyway: each demo token now expires after one minute (`ApiTokenService::create()` takes an optional expiry), so a crash between create and delete can't leave a usable token. `ApiTokenService::userForToken()` (SOAP, MCP) now refuses tokens whose `expires_at` has passed, like Sanctum's guard already did for the API.
+- **Error pages**: `resources/views/errors/{403,404,419,429,500}.blade.php` extend `errors/layout.blade.php` (icon, "Error 404", translated title and message, "Back to dashboard" button). A view composer in `AppServiceProvider` picks the app layout for a logged-in user and the guest layout otherwise. 500 always uses the guest layout, which runs no queries, so the page still works when the database is the problem. Translations in `lang/{en,ar}/errors.php`.
+- A fallback route (`Route::any('{path}')->fallback()`, any method, not `/api/...`) sends unknown URLs through the `web` middleware, so their 404 page knows the user and the language. Unknown `/api/...` URLs still get the JSON 404 without a session.
+- **Donor dashboard**: the middle card now has a heading, "Total donations", like the other cards, plus a "See my donations" link.
+- **Upcoming drives**: the "Winter blood drive" listed on 2026-12-01 had not ended: it runs 2026-12-01 09:00 to 2026-12-06 17:00. The list only showed the start date, so it looked out of date. The list now uses the `upcoming()` scope (end time strictly in the future), shows start → end, and marks drives in progress with an "Active now" badge (icon + text) via the new `BloodDrive::isInProgress()`. The admin drives list shows the same badge.
+- README: clone URL is `https://github.com/BATMANK1/bloodbank`.
+
+**Problems and solutions**
+- The first fallback route used `Route::fallback()`, which only registers GET. A POST to an unknown URL then answered 405 instead of 404; an existing test caught it. `Route::any(...)->fallback()` fixes it. The `(?!api/)` pattern keeps API URLs out of the web group: otherwise an unknown API POST would hit the CSRF check and answer 419.
+- The new demo-token test first combined two `Http::fake()` calls, and the first fake's closure still ran for the later "failed connection" call. One fake with an "offline" switch made the test clear.
+- No existing test assumed UTC: the full suite passed under `Asia/Riyadh` without changes. The local database had been seeded in UTC, so `migrate:fresh --seed` rebuilt it in Riyadh time.
+
+**Tests**
+- `MyAccountApiTest::test_a_booking_sent_in_utc_is_stored_and_returned_in_riyadh_time`.
+- `SoapServiceTest::test_the_service_is_stateless_and_sets_no_cookies` (answer, fault and WSDL have no `Set-Cookie`; checked that it fails when the `web` group is put back). The bad-token test also covers an expired token.
+- `WebServicesDemoTest::test_several_sends_leave_no_demo_tokens_behind`: four REST/SOAP sends and one failed connection leave only the user's own token; each demo token expired within a minute.
+- `ErrorPagesTest` (7): app layout when logged in and guest layout otherwise for 403/404/419/429; a real 403 and an unknown URL; Arabic; 500 uses the guest layout and hides the exception; unknown URL with POST is 404; unknown API URLs stay JSON 404 without cookies.
+- `DashboardTest`: heading on the total donations card; ended drives hidden, running drive marked "Active now", future drive not marked. `BloodDriveManagementTest`: "Active now" only on the running drive.
+- 354 PHP tests passing; `npm run build`, `pint` and `migrate:fresh --seed` pass. Checked against Apache: `soap:demo` works, the SOAP responses set no cookies, unknown URLs show the styled 404, 0 tokens left.
+
+**AI use**
+- Claude Code investigated each reported issue (two turned out to be working already: the token cleanup and the end-time filter), wrote the plan (approved before building), and wrote the code, tests and documentation updates.

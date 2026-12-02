@@ -6,7 +6,7 @@ Base URL: `http://bloodbank.test/api/v1` (on Laragon). Everything is JSON. The S
 - **Permissions**: the same permissions and policies as the web app (SPEC §3). The "Permission" column below is the permission the route checks. Some endpoints also check the record itself (e.g. a donor can only cancel *their own* appointment).
 - **Language**: send `Accept-Language: ar` to get Arabic messages, validation errors and enum labels. The default is English.
 - **Rate limits**: 60 requests per minute per token; login 5 attempts per minute per e-mail + IP. Over the limit you get `429` with a `Retry-After` header.
-- **Dates**: moments are ISO 8601 with offset (`2026-12-02T09:30:00+00:00`), calendar dates are `YYYY-MM-DD`. When you send a date-time, `2026-12-05 10:00` and ISO 8601 both work.
+- **Dates**: moments are ISO 8601 in Saudi time (`Asia/Riyadh`, `APP_TIMEZONE`), e.g. `2026-12-02T09:30:00+03:00`; calendar dates are `YYYY-MM-DD`. When you send a date-time, `2026-12-05 10:00` (read as Riyadh time) and ISO 8601 with any offset both work; it is stored in Riyadh time.
 - **Enums** are objects with the stored value and a translated label: `"status": {"value": "approved", "label": "Approved"}`.
 - **Lists** are paginated: `data`, `links` (first/last/prev/next) and `meta` (current_page, per_page, total...). Add `?page=2`. Some lists accept `per_page` (1–100).
 
@@ -100,7 +100,7 @@ curl http://bloodbank.test/api/v1/auth/me -H "Accept: application/json" -H "Auth
       "id": 1, "donor_code": "DN-00001", "national_id": "1000000001", "blood_type": "O+",
       "gender": {"value": "male", "label": "Male"}, "date_of_birth": "1990-05-14", "weight_kg": 78,
       "city": "Yanbu", "address": "Al Nakheel district", "deferred_until": null, "deferral_reason": null,
-      "created_at": "2026-12-02T09:35:10+00:00"
+      "created_at": "2026-12-02T09:35:10+03:00"
     }
   }
 }
@@ -141,7 +141,7 @@ curl http://bloodbank.test/api/v1/blood-drives -H "Accept: application/json" -H 
   "data": [
     {
       "id": 2, "title": "Yanbu University blood drive", "location": "Main hall", "city": "Yanbu",
-      "starts_at": "2026-12-03T08:00:00+00:00", "ends_at": "2026-12-03T14:00:00+00:00",
+      "starts_at": "2026-12-03T08:00:00+03:00", "ends_at": "2026-12-03T14:00:00+03:00",
       "capacity": 30, "booked": 4, "places_left": 26,
       "status": {"value": "active", "label": "Active"}, "description": null
     }
@@ -198,7 +198,7 @@ curl http://bloodbank.test/api/v1/me/donations -H "Accept: application/json" -H 
 {
   "data": [
     {
-      "id": 48, "donated_at": "2026-11-12T10:00:00+00:00",
+      "id": 48, "donated_at": "2026-11-12T10:00:00+03:00",
       "donation_type": {"value": "whole_blood", "label": "Whole blood"}, "volume_ml": 450,
       "status": {"value": "approved", "label": "Approved"}, "message": "Approved, thank you!"
     }
@@ -220,9 +220,9 @@ curl http://bloodbank.test/api/v1/me/appointments -H "Accept: application/json" 
 {
   "data": [
     {
-      "id": 61, "scheduled_at": "2026-12-05T10:00:00+00:00",
+      "id": 61, "scheduled_at": "2026-12-05T10:00:00+03:00",
       "status": {"value": "confirmed", "label": "Confirmed"},
-      "place": "Main centre", "blood_drive": null, "notes": null, "created_at": "2026-12-02T09:35:11+00:00"
+      "place": "Main centre", "blood_drive": null, "notes": null, "created_at": "2026-12-02T09:35:11+03:00"
     }
   ],
   "links": {}, "meta": {}
@@ -241,7 +241,7 @@ curl -X POST http://bloodbank.test/api/v1/me/appointments \
 
 ```json
 HTTP/1.1 201 Created
-{ "data": { "id": 62, "scheduled_at": "2027-03-01T10:00:00+00:00", "status": {"value": "pending", "label": "Pending"}, "place": "Main centre", "blood_drive": null, "notes": null, "created_at": "..." } }
+{ "data": { "id": 62, "scheduled_at": "2027-03-01T10:00:00+03:00", "status": {"value": "pending", "label": "Pending"}, "place": "Main centre", "blood_drive": null, "notes": null, "created_at": "..." } }
 ```
 
 ### DELETE /me/appointments/{id}
@@ -273,7 +273,7 @@ curl "http://bloodbank.test/api/v1/donors?blood_type=O%2B&city=Yanbu&eligible=1"
       "id": 1, "donor_code": "DN-00001", "name": "Ahmed Alharbi", "email": "donor@bloodbank.test", "phone": "0500000003",
       "national_id": "1000000001", "blood_type": "O+", "gender": {"value": "male", "label": "Male"},
       "date_of_birth": "1990-05-14", "weight_kg": 78, "city": "Yanbu", "address": "Al Nakheel district",
-      "deferred_until": null, "deferral_reason": null, "created_at": "2026-12-02T09:35:10+00:00"
+      "deferred_until": null, "deferral_reason": null, "created_at": "2026-12-02T09:35:10+03:00"
     }
   ],
   "links": {}, "meta": { "current_page": 1, "per_page": 15, "total": 9 }
@@ -332,7 +332,7 @@ curl "http://bloodbank.test/api/v1/appointments?date=2026-12-02&status=confirmed
 ```
 
 ```json
-{ "data": [ { "id": 12, "scheduled_at": "2026-12-02T11:00:00+00:00", "status": {"value": "confirmed", "label": "Confirmed"}, "place": "Main centre", "donor": { "donor_code": "DN-00017", "name": "...", "...": "..." }, "has_donation": false } ], "links": {}, "meta": {} }
+{ "data": [ { "id": 12, "scheduled_at": "2026-12-02T11:00:00+03:00", "status": {"value": "confirmed", "label": "Confirmed"}, "place": "Main centre", "donor": { "donor_code": "DN-00017", "name": "...", "...": "..." }, "has_donation": false } ], "links": {}, "meta": {} }
 ```
 
 ### PATCH /appointments/{id}/status
@@ -363,7 +363,7 @@ curl "http://bloodbank.test/api/v1/donations?status=collected" -H "Accept: appli
 {
   "data": [
     {
-      "id": 50, "donated_at": "2026-12-01T09:10:00+00:00",
+      "id": 50, "donated_at": "2026-12-01T09:10:00+03:00",
       "donation_type": {"value": "whole_blood", "label": "Whole blood"}, "volume_ml": 450,
       "status": {"value": "collected", "label": "Collected"},
       "donor": { "donor_code": "DN-00021", "...": "..." }, "appointment_id": null,
@@ -413,7 +413,7 @@ HTTP/1.1 201 Created
   "data": {
     "id": 51, "status": {"value": "approved", "label": "Approved"},
     "screening": { "result": {"value": "passed", "label": "Passed"}, "blood_type": "B+", "reactive_markers": { "hiv": false, "hbv": false, "hcv": false, "syphilis": false, "malaria": false } },
-    "units": [ { "unit_number": "BU-2026-000101", "blood_type": "B+", "component": {"value": "red_cells", "label": "Red cells"}, "expires_at": "2027-01-12T09:10:00+00:00", "status": {"value": "available", "label": "Available"} } ]
+    "units": [ { "unit_number": "BU-2026-000101", "blood_type": "B+", "component": {"value": "red_cells", "label": "Red cells"}, "expires_at": "2027-01-12T09:10:00+03:00", "status": {"value": "available", "label": "Available"} } ]
   }
 }
 ```
@@ -456,7 +456,7 @@ curl "http://bloodbank.test/api/v1/blood-units?status=available&expiring_within=
   "data": [
     {
       "id": 77, "unit_number": "BU-2026-000077", "blood_type": "A+", "component": {"value": "platelets", "label": "Platelets"},
-      "volume_ml": 50, "collected_at": "2026-11-29T10:00:00+00:00", "expires_at": "2026-12-04T10:00:00+00:00",
+      "volume_ml": 50, "collected_at": "2026-11-29T10:00:00+03:00", "expires_at": "2026-12-04T10:00:00+03:00",
       "status": {"value": "available", "label": "Available"}, "storage_location": "Fridge 2",
       "donation_id": 33, "blood_request_id": null, "issued_at": null, "discard_reason": null
     }
@@ -484,8 +484,8 @@ curl "http://bloodbank.test/api/v1/blood-requests?status=approved" -H "Accept: a
       "blood_type": "O+", "component": {"value": "plasma", "label": "Plasma"},
       "units_requested": 1, "units_issued": 0,
       "urgency": {"value": "normal", "label": "Normal"}, "status": {"value": "approved", "label": "Approved"},
-      "patient_reference": "PT-4331", "needed_by": "2026-12-04", "approved_at": "2026-12-01T22:35:11+00:00",
-      "fulfilled_at": null, "rejection_reason": null, "notes": null, "created_at": "2026-12-01T15:35:11+00:00"
+      "patient_reference": "PT-4331", "needed_by": "2026-12-04", "approved_at": "2026-12-01T22:35:11+03:00",
+      "fulfilled_at": null, "rejection_reason": null, "notes": null, "created_at": "2026-12-01T15:35:11+03:00"
     }
   ],
   "links": {}, "meta": {}
@@ -545,7 +545,7 @@ curl -X POST http://bloodbank.test/api/v1/blood-requests/31/fulfil -H "Accept: a
 {
   "message": "2 units have been issued.",
   "issued_units": [
-    { "unit_number": "BU-2026-000012", "blood_type": "O+", "component": {"value": "red_cells", "label": "Red cells"}, "status": {"value": "issued", "label": "Issued"}, "issued_at": "2026-12-02T10:01:00+00:00", "...": "..." }
+    { "unit_number": "BU-2026-000012", "blood_type": "O+", "component": {"value": "red_cells", "label": "Red cells"}, "status": {"value": "issued", "label": "Issued"}, "issued_at": "2026-12-02T10:01:00+03:00", "...": "..." }
   ],
   "data": { "id": 31, "status": {"value": "fulfilled", "label": "Fulfilled"}, "units_issued": 2, "...": "..." }
 }

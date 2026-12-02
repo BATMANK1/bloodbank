@@ -123,6 +123,45 @@ class DashboardTest extends TestCase
             ->assertDontSee(__('dashboard.charts.stock_title'));
     }
 
+    public function test_the_donor_total_donations_card_has_a_heading(): void
+    {
+        $user = $this->userWithRole('donor');
+        $donor = Donor::factory()->for($user)->create();
+        Donation::factory()->for($donor)->approved()->create(['donated_at' => now()->subYear()]);
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSeeInOrder(['id="total-title"', __('dashboard.total_donations'), '1', __('dashboard.see_my_donations')], false);
+    }
+
+    public function test_donors_see_running_and_future_drives_but_not_ended_ones(): void
+    {
+        $user = $this->userWithRole('donor');
+        Donor::factory()->for($user)->create();
+
+        $ended = BloodDrive::factory()->active()->create([
+            'title' => 'Ended drive', 'starts_at' => now()->subDays(2)->setTime(9, 0), 'ends_at' => now()->subMinute(),
+        ]);
+        $running = BloodDrive::factory()->active()->create([
+            'title' => 'Running drive', 'starts_at' => now()->subDay()->setTime(9, 0), 'ends_at' => now()->addDays(5)->setTime(16, 0),
+        ]);
+        $future = BloodDrive::factory()->create([
+            'title' => 'Future drive', 'starts_at' => now()->addDays(3)->setTime(9, 0), 'ends_at' => now()->addDays(3)->setTime(16, 0),
+        ]);
+
+        $response = $this->actingAs($user)->get('/dashboard')->assertOk();
+        $drives = collect($response->viewData('data')['upcoming_drives'])->keyBy('id');
+
+        $this->assertFalse($drives->has($ended->id));
+        $this->assertTrue($drives[$running->id]['in_progress']);
+        $this->assertFalse($drives[$future->id]['in_progress']);
+
+        $response->assertDontSee('Ended drive')
+            ->assertSeeInOrder(['Running drive', __('drives.active_now'), $running->ends_at->format('Y-m-d H:i'), 'Future drive'])
+            ->assertSee(__('drives.active_now'));
+        $this->assertSame(1, substr_count($response->getContent(), __('drives.active_now')));
+    }
+
     public function test_charts_have_a_summary_label_and_a_table_with_the_same_numbers(): void
     {
         BloodUnit::factory()->count(4)->of(BloodComponent::RedCells, 'B-')->create();

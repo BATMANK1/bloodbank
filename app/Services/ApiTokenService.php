@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use DateTimeInterface;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\NewAccessToken;
@@ -35,11 +36,12 @@ class ApiTokenService
     }
 
     /**
-     * Create a token from the profile page. The plain text is shown only once.
+     * Create a token (profile page, Web Services Demo). The plain text is
+     * shown only once. With $expiresAt the token stops working at that time.
      */
-    public function create(User $user, string $name): NewAccessToken
+    public function create(User $user, string $name, ?DateTimeInterface $expiresAt = null): NewAccessToken
     {
-        return $user->createToken($name);
+        return $user->createToken($name, ['*'], $expiresAt);
     }
 
     /**
@@ -62,6 +64,10 @@ class ApiTokenService
 
         $expiration = config('sanctum.expiration');
         if ($expiration && $token->created_at->lte(now()->subMinutes($expiration))) {
+            return null;
+        }
+
+        if ($token->expires_at?->isPast()) {
             return null;
         }
 

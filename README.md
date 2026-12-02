@@ -32,7 +32,7 @@ Requirements: **Laragon Full**, which includes PHP 8.3+, MySQL, Composer, Node.j
 1. **Get the code** into Laragon's web folder:
    ```bash
    cd C:\laragon\www
-   git clone <repository-url> bloodbank
+   git clone https://github.com/BATMANK1/bloodbank bloodbank
    cd bloodbank
    ```
 2. **Install the dependencies**:

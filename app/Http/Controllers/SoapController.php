@@ -17,7 +17,8 @@ use SoapServer;
  *                            calls BloodBankSoapHandler and writes the answer.
  *
  * Not behind the web login: the caller sends a Sanctum token in the
- * AuthHeader instead, and the route is excluded from CSRF in bootstrap/app.php.
+ * AuthHeader instead. The routes (routes/soap.php) run without the "web"
+ * middleware group, so there is no session, cookie or CSRF check.
  */
 class SoapController extends Controller
 {

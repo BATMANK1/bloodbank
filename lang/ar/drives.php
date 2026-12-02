@@ -14,6 +14,7 @@ return [
     'booked' => 'المحجوز',
     'booked_of' => 'تم حجز :booked من :capacity مكانًا',
     'full' => 'مكتملة',
+    'active_now' => 'جارية الآن',
     'places_left' => 'المتبقي :count مكانًا',
     'created_by' => 'خطّط لها',
     'appointments' => 'المواعيد في هذه الحملة',

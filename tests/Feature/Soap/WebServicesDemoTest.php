@@ -90,6 +90,38 @@ class WebServicesDemoTest extends TestCase
             ->assertDontSee($sentToken);
     }
 
+    public function test_several_sends_leave_no_demo_tokens_behind(): void
+    {
+        $technician = $this->userWithRole('technician');
+        $ownToken = $technician->createToken('desktop app')->accessToken;
+
+        $expiresAt = [];
+        $offline = false;
+        Http::fake(function () use (&$expiresAt, &$offline) {
+            $expiresAt[] = PersonalAccessToken::where('name', 'web-services-demo')->value('expires_at');
+
+            return $offline ? Http::failedConnection() : Http::response(['data' => []], 200);
+        });
+
+        $this->actingAs($technician);
+        $this->post(route('webservices.send', 'rest'), ['operation' => 'stock']);
+        $this->post(route('webservices.send', 'rest'), ['operation' => 'eligibility', 'rest' => ['donor_id' => '1']]);
+        $this->post(route('webservices.send', 'soap'), ['operation' => 'stock']);
+        $this->post(route('webservices.send', 'soap'), ['operation' => 'request', 'soap' => ['requestCode' => 'RQ-2026-99999']]);
+
+        // A call that never reaches the server must clean up too.
+        $offline = true;
+        $this->post(route('webservices.send', 'rest'), ['operation' => 'stock']);
+        $this->assertNotNull(session('webservices.rest.stock.error'));
+
+        // Only the user's own token is left, and each demo token was valid for one minute at most.
+        $this->assertSame([$ownToken->id], PersonalAccessToken::pluck('id')->all());
+        $this->assertCount(3, $expiresAt);
+        foreach ($expiresAt as $expiry) {
+            $this->assertTrue($expiry->between(now(), now()->addMinute()));
+        }
+    }
+
     public function test_a_rest_call_without_a_token_has_no_authorization_header(): void
     {
         Http::fake(['*' => Http::response(['message' => 'Unauthenticated.'], 401)]);

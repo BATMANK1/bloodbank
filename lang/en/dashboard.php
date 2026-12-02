@@ -19,7 +19,6 @@ return [
         'today_appointments' => 'Appointments today',
         'awaiting_screening' => 'Waiting for screening',
         'requests_to_fulfil' => 'Requests to fulfil',
-        'my_total_donations' => 'My donations',
     ],
 
     'charts' => [
@@ -54,6 +53,8 @@ return [
 
     'next_appointment' => 'Next appointment',
     'no_next_appointment' => 'You have no upcoming appointment.',
+    'total_donations' => 'Total donations',
+    'see_my_donations' => 'See my donations',
     'upcoming_drives' => 'Upcoming blood drives',
     'no_upcoming_drives' => 'No blood drives are planned at the moment.',
     'places_left' => '{0} full|{1} 1 place left|[2,*] :count places left',

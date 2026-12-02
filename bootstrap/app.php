@@ -11,6 +11,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -24,6 +25,10 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // SOAP (SPEC §7) is stateless like the API: no "web" group, so no session, cookies or CSRF.
+        then: function (): void {
+            Route::middleware(SetApiLocale::class)->group(base_path('routes/soap.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
@@ -33,11 +38,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(prepend: [
             SetApiLocale::class,
-        ]);
-
-        // SOAP clients post XML envelopes, never a form with a CSRF token (SPEC §7).
-        $middleware->validateCsrfTokens(except: [
-            'soap/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

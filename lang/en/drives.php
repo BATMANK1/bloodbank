@@ -14,6 +14,7 @@ return [
     'booked' => 'Booked',
     'booked_of' => ':booked of :capacity places booked',
     'full' => 'Full',
+    'active_now' => 'Active now',
     'places_left' => ':count places left',
     'created_by' => 'Planned by',
     'appointments' => 'Appointments at this drive',

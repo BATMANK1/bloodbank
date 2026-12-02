@@ -75,7 +75,12 @@
                             <td class="capacity-cell">
                                 @include('admin.drives._capacity', ['drive' => $drive])
                             </td>
-                            <td><x-status-badge :status="$drive->status" /></td>
+                            <td>
+                                <x-status-badge :status="$drive->status" />
+                                @if ($drive->isInProgress())
+                                    <x-status-badge color="primary" icon="record-circle" :label="__('drives.active_now')" />
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

@@ -36,6 +36,15 @@ class AppServiceProvider extends ServiceProvider
             $view->with('unreadNotificationsCount', auth()->user()?->unreadNotifications()->count() ?? 0);
         });
 
+        /*
+         * Error pages use the app layout (sidebar, navbar) for a logged-in user,
+         * otherwise the guest layout. A 500 always uses the guest layout: it runs
+         * no queries, so it still works when the database is the problem.
+         */
+        View::composer('errors.layout', function ($view): void {
+            $view->with('errorLayout', $view->getData()['code'] !== 500 && auth()->check() ? 'layouts.app' : 'layouts.guest');
+        });
+
         // A token of a deactivated user is refused everywhere tokens are used (API, MCP).
         Sanctum::authenticateAccessTokensUsing(
             fn (PersonalAccessToken $token, bool $isValid): bool => $isValid && (bool) $token->tokenable?->is_active,

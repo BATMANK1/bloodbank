@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\BloodComponent;
-use App\Enums\BloodDriveStatus;
 use App\Enums\BloodRequestStatus;
 use App\Enums\DonationStatus;
 use App\Enums\RequestUrgency;
@@ -167,10 +166,10 @@ class DashboardService
             ->orderBy('scheduled_at')
             ->first();
 
+        // Drives that are running now or still to come; a drive whose end time has passed is left out.
         $drives = BloodDrive::query()
             ->withBookedCount()
-            ->whereIn('status', [BloodDriveStatus::Planned, BloodDriveStatus::Active])
-            ->where('ends_at', '>=', now())
+            ->upcoming()
             ->orderBy('starts_at')
             ->limit(3)
             ->get();
@@ -188,6 +187,8 @@ class DashboardService
                 'title' => $drive->title,
                 'city' => $drive->city,
                 'starts_at' => $drive->starts_at->format('Y-m-d H:i'),
+                'ends_at' => $drive->ends_at->format('Y-m-d H:i'),
+                'in_progress' => $drive->isInProgress(),
                 'places_left' => $drive->placesLeft(),
             ])->all(),
             'charts' => ['donations_per_year' => $this->donationsPerYearChart($donor)],

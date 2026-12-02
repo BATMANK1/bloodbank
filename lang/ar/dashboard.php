@@ -19,7 +19,6 @@ return [
         'today_appointments' => 'مواعيد اليوم',
         'awaiting_screening' => 'بانتظار الفحص',
         'requests_to_fulfil' => 'طلبات للتنفيذ',
-        'my_total_donations' => 'تبرعاتي',
     ],
 
     'charts' => [
@@ -54,6 +53,8 @@ return [
 
     'next_appointment' => 'الموعد القادم',
     'no_next_appointment' => 'ليس لديك موعد قادم.',
+    'total_donations' => 'إجمالي التبرعات',
+    'see_my_donations' => 'عرض تبرعاتي',
     'upcoming_drives' => 'حملات التبرع القادمة',
     'no_upcoming_drives' => 'لا توجد حملات تبرع مخطط لها حاليًا.',
     'places_left' => '{0} مكتملة|{1} بقي مكان واحد|[2,*] المتبقي :count مكانًا',

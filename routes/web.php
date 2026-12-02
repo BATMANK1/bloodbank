@@ -13,7 +13,6 @@ use App\Http\Controllers\Donor\ProfileController as MyProfileController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\SoapController;
 use App\Http\Controllers\Staff\AppointmentController;
 use App\Http\Controllers\Staff\BloodRequestController;
 use App\Http\Controllers\Staff\BloodTypeController;
@@ -24,7 +23,6 @@ use App\Http\Controllers\Staff\ReportController;
 use App\Http\Controllers\Staff\ScreeningController;
 use App\Http\Controllers\Staff\WebServicesDemoController;
 use App\Http\Controllers\TelegramLinkController;
-use App\Http\Middleware\SetApiLocale;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,15 +37,7 @@ Route::redirect('/', '/dashboard');
 // Language switcher (guests too: the login page has it)
 Route::post('/locale', LocaleController::class)->name('locale.switch');
 
-/*
-| SOAP web service (SPEC §7). No web login: the token travels in the SOAP
-| AuthHeader. Excluded from CSRF in bootstrap/app.php. Accept-Language picks
-| the language of faults and eligibility reasons, like the REST API.
-*/
-Route::get('/soap/bloodbank', [SoapController::class, 'wsdl'])->name('soap.wsdl');
-Route::post('/soap/bloodbank', [SoapController::class, 'handle'])
-    ->middleware([SetApiLocale::class, 'throttle:api'])
-    ->name('soap.handle');
+// The SOAP service is in routes/soap.php: it must not start a session.
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)
@@ -194,3 +184,13 @@ Route::middleware('auth')->group(function () {
         });
     });
 });
+
+/*
+| Unknown URLs, any method: without this route a 404 skips the "web"
+| middleware, so the error page would not know the logged-in user or the
+| chosen language. ->fallback() makes it match only when no other route does.
+| /api/... is left out: the API answers its JSON 404 without a session.
+*/
+Route::any('{path}', fn () => abort(404))
+    ->where('path', '(?!api/).*')
+    ->fallback();

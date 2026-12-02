@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\BloodDrive;
 use App\Models\Donation;
+use Carbon\CarbonImmutable;
 use Laravel\Sanctum\Sanctum;
 
 /**
@@ -90,6 +91,18 @@ class MyAccountApiTest extends ApiTestCase
         $this->deleteJson("/api/v1/me/appointments/$id")
             ->assertOk()
             ->assertJsonPath('data.status.value', 'cancelled');
+    }
+
+    public function test_a_booking_sent_in_utc_is_stored_and_returned_in_riyadh_time(): void
+    {
+        Sanctum::actingAs($this->donorUser());
+        $this->travelTo(CarbonImmutable::parse('2026-12-02 12:00', 'Asia/Riyadh'));
+
+        $this->postJson('/api/v1/me/appointments', ['scheduled_at' => '2026-12-05T07:00:00Z'])
+            ->assertCreated()
+            ->assertJsonPath('data.scheduled_at', '2026-12-05T10:00:00+03:00');
+
+        $this->assertDatabaseHas('appointments', ['scheduled_at' => '2026-12-05 10:00:00']);
     }
 
     public function test_booking_validation_errors_are_422(): void

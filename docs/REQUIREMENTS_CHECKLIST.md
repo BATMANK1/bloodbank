@@ -91,7 +91,7 @@ Legend: ✅ done · ❌ not done (see the note) · ➖ out of scope by SPEC §14
 
 | Requirement | Status | Where |
 |---|:-:|---|
-| `SoapServer` endpoint, `POST /soap/bloodbank`, excluded from CSRF | ✅ | `SoapController::handle`, `routes/web.php`, `bootstrap/app.php` |
+| `SoapServer` endpoint, `POST /soap/bloodbank`, excluded from CSRF | ✅ | `SoapController::handle`, `routes/soap.php` (loaded in `bootstrap/app.php` without the `web` group: no session, cookies or CSRF) |
 | Hand-written document/literal WSDL at `GET /soap/bloodbank?wsdl`, address from `APP_URL` | ✅ | `resources/soap/bloodbank.wsdl`, `app/Soap/Wsdl.php`; `tests/Feature/Soap/SoapWsdlTest.php` |
 | `AuthHeader` with a Sanctum token | ✅ | `BloodBankSoapHandler::AuthHeader()` → `ApiTokenService::userForToken()` |
 | Four operations calling the shared services | ✅ | `GetBloodStock` (`InventoryService::stockWithExpiry`), `CheckDonorEligibility` (`EligibilityService`), `GetRequestStatus`, `CreateBloodRequest` (`BloodRequestService`, web form rules) |

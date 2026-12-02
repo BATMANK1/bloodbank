@@ -36,7 +36,15 @@
             </section>
         </div>
         <div class="col-6 col-lg-3">
-            <x-stat-card :label="__('dashboard.cards.my_total_donations')" :value="$data['total_donations']" icon="droplet-fill" :href="route('my.donations.index')" />
+            <section class="card shadow-sm h-100" aria-labelledby="total-title">
+                <div class="card-body">
+                    <h2 class="h6 text-uppercase small text-body-secondary" id="total-title">{{ __('dashboard.total_donations') }}</h2>
+                    <p class="fs-2 fw-semibold mb-2">
+                        <i class="bi bi-droplet-fill text-primary me-1" aria-hidden="true"></i>{{ $data['total_donations'] }}
+                    </p>
+                    <a href="{{ route('my.donations.index') }}" class="small">{{ __('dashboard.see_my_donations') }}</a>
+                </div>
+            </section>
         </div>
         <div class="col-6 col-lg-4">
             <section class="card shadow-sm h-100" aria-labelledby="next-title">
@@ -71,7 +79,10 @@
                         @foreach ($data['upcoming_drives'] as $drive)
                             <li class="list-group-item">
                                 <a href="{{ route('blood-drives.show', $drive['id']) }}" class="fw-semibold">{{ $drive['title'] }}</a>
-                                <span class="d-block small text-body-secondary">{{ $drive['city'] }} · {{ $drive['starts_at'] }} · {{ trans_choice('dashboard.places_left', $drive['places_left'], ['count' => $drive['places_left']]) }}</span>
+                                @if ($drive['in_progress'])
+                                    <x-status-badge color="primary" icon="record-circle" :label="__('drives.active_now')" class="ms-1" />
+                                @endif
+                                <span class="d-block small text-body-secondary">{{ $drive['city'] }} · <bdi>{{ $drive['starts_at'] }} → {{ $drive['ends_at'] }}</bdi> · {{ trans_choice('dashboard.places_left', $drive['places_left'], ['count' => $drive['places_left']]) }}</span>
                             </li>
                         @endforeach
                     </ul>

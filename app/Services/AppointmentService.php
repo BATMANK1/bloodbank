@@ -32,7 +32,8 @@ class AppointmentService
      */
     public function book(Donor $donor, CarbonInterface $scheduledAt, ?BloodDrive $drive = null, ?string $notes = null): Appointment
     {
-        $scheduledAt = CarbonImmutable::parse($scheduledAt);
+        // An API client may send another offset (e.g. "...Z"): store the local Riyadh time.
+        $scheduledAt = CarbonImmutable::parse($scheduledAt)->setTimezone(config('app.timezone'));
 
         if ($scheduledAt->lessThanOrEqualTo(now())) {
             throw ValidationException::withMessages(['scheduled_at' => __('appointments.errors.past_date')]);

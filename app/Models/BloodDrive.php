@@ -75,6 +75,16 @@ class BloodDrive extends Model
     }
 
     /**
+     * Running right now: started, not yet ended, and not cancelled or completed.
+     */
+    public function isInProgress(): bool
+    {
+        return in_array($this->status, [BloodDriveStatus::Planned, BloodDriveStatus::Active], true)
+            && $this->starts_at->lessThanOrEqualTo(now())
+            && $this->ends_at->greaterThan(now());
+    }
+
+    /**
      * Search by title, location or city.
      *
      * @param  Builder<BloodDrive>  $query
@@ -99,6 +109,6 @@ class BloodDrive extends Model
     public function scopeUpcoming(Builder $query): void
     {
         $query->whereIn('status', [BloodDriveStatus::Planned, BloodDriveStatus::Active])
-            ->where('ends_at', '>=', now());
+            ->where('ends_at', '>', now());
     }
 }
