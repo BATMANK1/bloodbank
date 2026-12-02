@@ -92,6 +92,15 @@ class Donor extends Model
     }
 
     /**
+     * Deferred on the given day (default today): deferred_until is that day or later.
+     */
+    public function isDeferred(?CarbonInterface $date = null): bool
+    {
+        return $this->deferred_until !== null
+            && $this->deferred_until->greaterThanOrEqualTo(($date ?? now())->copy()->startOfDay());
+    }
+
+    /**
      * Donors who pass the age, weight, deferral and interval rules on a date.
      * It mirrors EligibilityService so lists can filter in SQL; the hemoglobin
      * rule only applies at donation time and isn't part of it.

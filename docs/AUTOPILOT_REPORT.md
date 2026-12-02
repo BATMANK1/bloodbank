@@ -10,7 +10,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 |---|---|---|---|
 | 1. Foundation, auth, RBAC | done | `8762f47` | 23 |
 | 2. Database schema, models, seeders | done | `df532ab` | 59 |
-| 3. Admin area | done | see `git log` ("Phase 3: admin area") | 101 |
+| 3. Admin area | done | `08b3a7f` | 101 |
+| 4. Donors and appointments | done | see `git log` ("Phase 4: donors and appointments") | 160 |
 
 ## Decisions to review
 
@@ -51,6 +52,21 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - The drive detail page shows the list of booked donors only to users with `appointments.view-all`.
 - The 403 page is Laravel's default error page. A styled one can come with the Phase 8 polish.
 
+**Phase 4**
+- **Interval rule**: every collected or approved donation blocks the donor for its own interval, and the latest end date counts (not only the last donation). Example: whole blood on 1 May, then platelets on 12 June, gives eligibility from 30 July, not 19 June. Rejected donations don't count.
+- **Next eligible date**: `null` ("no date can be given, contact the blood bank") when a problem doesn't go away by waiting (over 65, under 50 kg). Under 18 gives the 18th birthday. A deferral `deferred_until` is inclusive: eligible from the day after.
+- **Booking is checked against the booked date**, not today. A donor who can't donate today can still book a date after their interval ends. The booking page shows a warning when the donor is not eligible today.
+- **Drive bookings**: the booked time must be inside the drive's start–end window and the drive must be `active` (not just planned). The booking form only lists active, not-full drives.
+- **Main-centre opening hours** are not enforced (SPEC gives none). Any future time is accepted.
+- **No-show** can only be set after the appointment time has passed. Cancel works on pending and confirmed appointments.
+- **Registration** requires phone, national ID, gender, date of birth, weight and city; address is optional. Phone moved from optional to required, because SPEC's donor contact needs it.
+- **Donors edit only** phone, city and address in "My donor profile". Name/email stay on the general "My profile" page. National ID, gender, date of birth and weight are kept by staff because eligibility depends on them.
+- **Walk-in donors** get a random password; they use "Forgot your password?" to log in. No email is sent automatically (notifications are Phase 6).
+- **Deleting a donor** (soft delete, admin only) also deactivates their login and revokes API tokens. Their appointments and donations stay, and history pages show them via `withTrashed()`.
+- **Setting a deferral** uses `donors.update` (SPEC has no separate permission). The "eligible now" list filter uses the SQL scope `Donor::eligibleOn()`. A unit test checks it gives the same answer as the service.
+- "Record donation" opens a placeholder page at `/donations/create?appointment=ID` (`donations.record`). Phase 5 replaces it.
+- The Arabic language files are still copies of the English ones (translations come with the Arabic/RTL phase).
+
 ## Blocked
 
 Nothing so far.
@@ -79,6 +95,15 @@ Nothing so far.
 - Blood types: check both matrices against the rules in SPEC §4. Use a screen reader (NVDA) on a matrix cell: it should say "Compatible" or "Not compatible".
 - Keyboard: open and close a confirm dialog with the keyboard only (Tab, Enter, Esc).
 
+**Phase 4**
+- Register a new donor account: check the form layout on a phone-width window and that a used national ID gives a clear error.
+- As tech@: Donors → filter "Eligible now: No", open a donor, check the eligibility box reasons and next date against their donation history. Set a deferral and see the box change; clear it.
+- As tech@: register a walk-in donor, then on the login page use "Forgot your password?" for that email and find the link in `storage/logs/laravel.log`.
+- As donor2@ (last whole-blood donation about 3 weeks ago): My eligibility shows "Not eligible" and a date about 90 days after that donation. Book a date before it (error under the date field) and one after it (booked).
+- As donor@: book at an active blood drive, then try to book again (error: already have an open appointment). Cancel the booking from My appointments.
+- As tech@: Appointments → Today/Upcoming/Past tabs, confirm a pending one, check "Record donation" appears and opens the placeholder page.
+- Try `/my/appointments/{id}/cancel` with another donor's appointment id (e.g. from the staff list) while logged in as donor@: expect 403. (Covered by tests too.)
+
 ## How to try it
 
 | Feature | Account |
@@ -89,3 +114,5 @@ Nothing so far.
 | Hospitals (view only), blood drives (view), blood types | `tech@bloodbank.test` |
 | Hospitals and blood drives (manage) | `admin@bloodbank.test` |
 | Blood drives as a donor (no booking list) | `donor@bloodbank.test` |
+| Donors list, walk-in registration, donor page, deferrals, appointments list | `tech@bloodbank.test` (delete donor: `admin@bloodbank.test`) |
+| My eligibility, My appointments (book/cancel), My donor profile | `donor@bloodbank.test` or `donor2@bloodbank.test` |

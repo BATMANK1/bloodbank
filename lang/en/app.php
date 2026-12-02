@@ -54,6 +54,13 @@ return [
         'hospitals' => 'Hospitals',
         'blood_drives' => 'Blood drives',
         'blood_types' => 'Blood types',
+        'donors_section' => 'Donors',
+        'donors' => 'Donors',
+        'appointments' => 'Appointments',
+        'donor_portal' => 'My donations',
+        'my_eligibility' => 'My eligibility',
+        'my_appointments' => 'My appointments',
+        'my_donor_profile' => 'My donor profile',
     ],
 
     'dashboard' => [

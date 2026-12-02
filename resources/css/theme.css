@@ -99,3 +99,7 @@
 .progress-thin {
     height: 0.5rem;
 }
+
+.auth-card.auth-card-wide {
+    max-width: 720px;
+}

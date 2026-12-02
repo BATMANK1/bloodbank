@@ -5,6 +5,27 @@
     @endcan
 </ul>
 
+@can('appointments.book-own')
+    <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.donor_portal') }}</h3>
+    <ul class="nav nav-pills flex-column gap-1">
+        <x-nav-link route="my.eligibility" icon="heart-pulse" :label="__('app.nav.my_eligibility')" />
+        <x-nav-link route="my.appointments.index" active="my.appointments.*" icon="calendar-check" :label="__('app.nav.my_appointments')" />
+        <x-nav-link route="my.profile.edit" icon="person-vcard" :label="__('app.nav.my_donor_profile')" />
+    </ul>
+@endcan
+
+@canany(['donors.view', 'appointments.view-all'])
+    <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.donors_section') }}</h3>
+    <ul class="nav nav-pills flex-column gap-1">
+        @can('donors.view')
+            <x-nav-link route="donors.index" active="donors.*" icon="people-fill" :label="__('app.nav.donors')" />
+        @endcan
+        @can('appointments.view-all')
+            <x-nav-link route="appointments.index" active="appointments.*" icon="calendar-week" :label="__('app.nav.appointments')" />
+        @endcan
+    </ul>
+@endcanany
+
 @canany(['drives.view', 'hospitals.view', 'inventory.view'])
     <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.blood_bank') }}</h3>
     <ul class="nav nav-pills flex-column gap-1">

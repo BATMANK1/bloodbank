@@ -106,6 +106,11 @@ class AuthenticationTest extends TestCase
             'phone' => '0512345678',
             'password' => 'secret-password-1',
             'password_confirmation' => 'secret-password-1',
+            'national_id' => '1098765432',
+            'gender' => 'female',
+            'date_of_birth' => '1995-03-10',
+            'weight_kg' => '58',
+            'city' => 'Yanbu',
         ])->assertRedirect('/dashboard');
 
         $user = User::where('email', 'new.donor@example.com')->firstOrFail();
@@ -124,7 +129,7 @@ class AuthenticationTest extends TestCase
             'email' => 'not-an-email',
             'password' => 'short',
             'password_confirmation' => 'different',
-        ])->assertSessionHasErrors(['name', 'email', 'password']);
+        ])->assertSessionHasErrors(['name', 'email', 'password', 'national_id', 'gender', 'date_of_birth', 'weight_kg', 'city', 'phone']);
 
         $this->assertGuest();
     }

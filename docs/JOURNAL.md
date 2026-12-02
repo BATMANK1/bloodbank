@@ -104,3 +104,30 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code built the admin area from `docs/PHASES.md` in autopilot mode and smoke-tested every page over HTTP with each test account.
+
+---
+
+## 2026-12-02: Phase 4, donors and appointments
+**Done**
+- `EligibilityService::check($donor, $onDate)` returns an `EligibilityResult` (`eligible`, translated `reasons`, `nextEligibleDate`). Rules from `config/bloodbank.php`: age 18–65, weight ≥ 50 kg, deferral, and the interval after every collected/approved donation by type (whole blood 90, plasma 28, platelets 7 days). The next date is the latest date at which all problems are solved; it is `null` when a problem won't go away by waiting (over 65, under 50 kg). `hemoglobinProblem()` is ready for Phase 5.
+- **Registration** now asks for the donor profile (national ID, gender, date of birth, weight, city, phone, address). `DonorService::register()` creates the user, the donor role and the donor profile with the next `DN-00000` code in one transaction. Staff walk-in registration uses the same method (with a random password; the donor uses "Forgot your password?").
+- **Staff donor management** (`donors.*`): list with search (name, national ID, donor code), filters (blood type incl. "unknown", city, eligible now yes/no) and sorting; walk-in registration; edit; donor page with profile, eligibility box, deferral, donation history and appointments; set/clear a deferral with a reason; soft delete for `donors.delete` (admin), which also deactivates the donor's login.
+- **Donor portal** (`/my/...`, always the logged-in donor): my donor profile (phone, city, address only), my eligibility (status, reasons, next date, last donation) and my appointments (list, book at the main centre or an active drive with free places, cancel pending/confirmed future ones).
+- **Booking rules** in `AppointmentService::book()`: future time, no other pending/confirmed appointment, drive active, time inside the drive's hours, drive not full, donor eligible on the booked date. Rows are locked (`lockForUpdate`) so two quick requests can't double-book or overfill a drive. Errors come back as validation errors under the right field.
+- **Staff appointments** (`appointments.*`): tabs Today / Upcoming / Past / All, filters (exact date, status, donor search); confirm, cancel, mark no-show (only after the time has passed); "Record donation" button on confirmed appointments, linking to a placeholder page until Phase 5.
+- `DonorPolicy` and `AppointmentPolicy`. The portal never takes a donor id, and cancelling checks that the appointment belongs to the logged-in donor.
+- New `x-eligibility-box` component (icon + text, not colour only) and a shared `_profile_fields` partial used by registration and both staff forms.
+
+**Problems and solutions**
+- Appointments and donations must stay readable after a donor is soft-deleted, so their `donor()` relations use `withTrashed()`.
+- The "not eligible" error first had one line per reason, but the form component shows only the first message of a field. The reasons are now joined into one message.
+- A donor may already be blocked by a long whole-blood interval when they give platelets. Looking only at the last donation would allow a date that is too early, so the service checks every donation that still blocks and takes the latest date.
+- A test compares `Donor::scopeEligibleOn()` (SQL, used by the list filter) with the service, so the two can't drift apart.
+- Booking tested live on MySQL: a date inside the 90-day interval is refused with the reason under the field, and a later date is booked.
+
+**Tests** (160 in total, 59 new)
+- `tests/Unit/EligibilityServiceTest` (17): healthy donor, under 18 with the 18th birthday as next date, turning 18 today, 65 vs 66, 50 kg limit, deferral (eligible the day after), past deferral, interval per type (data provider), approved vs rejected donations, platelets after whole blood, several reasons with the latest date, permanent problem gives no date, hemoglobin by gender, SQL scope agrees with the service, `toArray()`.
+- `tests/Feature/Donors/DonorRegistrationTest` (4), `DonorManagementTest` (13: every route 403 for donors, search, filters, walk-in, validation, page content, edit, deferral, only admin deletes), `DonorPortalTest` (18: staff and profile-less users get 403, allowed profile fields only, eligibility page, booking at centre and drive, past date, double booking, not eligible, full drive, inactive drive and outside hours, own list only, cancel own, 403 on another donor's appointment, no cancel of past/completed), `StaffAppointmentTest` (7). `AuthenticationTest` updated for the new registration fields.
+
+**AI use**
+- Claude Code built this phase from `docs/PHASES.md` in autopilot mode and smoke-tested every new page over HTTP with each test account.

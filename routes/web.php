@@ -5,8 +5,14 @@ use App\Http\Controllers\Admin\HospitalController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Donor\AppointmentController as MyAppointmentController;
+use App\Http\Controllers\Donor\EligibilityController as MyEligibilityController;
+use App\Http\Controllers\Donor\ProfileController as MyProfileController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Staff\AppointmentController;
 use App\Http\Controllers\Staff\BloodTypeController;
+use App\Http\Controllers\Staff\DonationController;
+use App\Http\Controllers\Staff\DonorController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -55,4 +61,42 @@ Route::middleware('auth')->group(function () {
     Route::get('/blood-types', [BloodTypeController::class, 'index'])
         ->middleware('can:inventory.view')
         ->name('blood-types.index');
+
+    // Staff: donors (DonorPolicy checks donors.create / update / delete)
+    Route::resource('donors', DonorController::class)->middleware('can:donors.view');
+    Route::post('/donors/{donor}/deferral', [DonorController::class, 'defer'])
+        ->middleware('can:donors.update')
+        ->name('donors.defer');
+    Route::delete('/donors/{donor}/deferral', [DonorController::class, 'clearDeferral'])
+        ->middleware('can:donors.update')
+        ->name('donors.clear-deferral');
+
+    // Staff: appointments
+    Route::get('/appointments', [AppointmentController::class, 'index'])
+        ->middleware('can:appointments.view-all')
+        ->name('appointments.index');
+    Route::middleware('can:appointments.manage')->group(function () {
+        Route::patch('/appointments/{appointment}/confirm', [AppointmentController::class, 'confirm'])->name('appointments.confirm');
+        Route::patch('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
+        Route::patch('/appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])->name('appointments.no-show');
+    });
+
+    // Staff: record a donation (placeholder until Phase 5)
+    Route::get('/donations/create', [DonationController::class, 'create'])
+        ->middleware('can:donations.record')
+        ->name('donations.create');
+
+    // Donor portal: always the logged-in donor's own data (DonorPolicy::usePortal)
+    Route::prefix('my')->name('my.')->group(function () {
+        Route::get('/profile', [MyProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [MyProfileController::class, 'update'])->name('profile.update');
+        Route::get('/eligibility', MyEligibilityController::class)->name('eligibility');
+
+        Route::middleware('can:appointments.book-own')->group(function () {
+            Route::get('/appointments', [MyAppointmentController::class, 'index'])->name('appointments.index');
+            Route::get('/appointments/create', [MyAppointmentController::class, 'create'])->name('appointments.create');
+            Route::post('/appointments', [MyAppointmentController::class, 'store'])->name('appointments.store');
+            Route::patch('/appointments/{appointment}/cancel', [MyAppointmentController::class, 'cancel'])->name('appointments.cancel');
+        });
+    });
 });

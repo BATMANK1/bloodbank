@@ -19,7 +19,7 @@
     </header>
 
     <main id="main-content" class="container py-4 py-md-5" tabindex="-1">
-        <div class="card shadow-sm auth-card mx-auto">
+        <div class="card shadow-sm auth-card @yield('card_class') mx-auto">
             <div class="card-body p-4">
                 @include('layouts.partials.flash')
                 @yield('content')

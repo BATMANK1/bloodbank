@@ -41,11 +41,13 @@ class Donation extends Model
     }
 
     /**
+     * The donor, also when their profile was soft-deleted (history stays readable).
+     *
      * @return BelongsTo<Donor, $this>
      */
     public function donor(): BelongsTo
     {
-        return $this->belongsTo(Donor::class);
+        return $this->belongsTo(Donor::class)->withTrashed();
     }
 
     /**
