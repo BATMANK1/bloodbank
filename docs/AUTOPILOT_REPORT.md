@@ -16,7 +16,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 6. Blood requests and notifications | done | `ad2b572` | 222 |
 | 7. Dashboards and reports | done | `bf1342f` | 238 |
 | 8. Arabic, RTL, accessibility | done | `cfd4872` | 253 |
-| 9. REST API | done | see `git log` ("Phase 9: REST API") | 292 |
+| 9. REST API | done | `5e1853e` | 292 |
+| 10. SOAP service and web services demo | **blocked** (soap extension not loaded) | - | - |
 
 ## Decisions to review
 
@@ -157,7 +158,15 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 
 ## Blocked
 
-Nothing so far.
+**Phase 10: SOAP service and web services demo** (run of 2026-12-02)
+- `php -m` does not list `soap`. Trying it gives the exact error:
+  ```
+  $ php -r 'new SoapServer(null, ["uri" => "x"]);'
+  PHP Fatal error:  Uncaught Error: Class "SoapServer" not found in Command line code:1
+  ```
+- The extension file exists (`C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64\ext\php_soap.dll`), but it is not enabled in Laragon's `php.ini`. That file is outside the project folder, which the autopilot rules forbid touching, so no attempt was made to change it.
+- **To unblock**: Laragon → Menu → PHP → Extensions → tick **soap** (this restarts Apache), check `php -m` lists `soap`, then start the autopilot again for phase 10. Nothing of Phase 10 was written, so it starts clean.
+- Phases 11 to 14 don't depend on SOAP and continue. Phase 14's requirements checklist marks the SOAP items as not done yet.
 
 ## Human checks
 
