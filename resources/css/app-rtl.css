@@ -1,0 +1,4 @@
+/* Right-to-left build (Arabic): the RTL version of Bootstrap + icons + our theme. */
+@import 'bootstrap/dist/css/bootstrap.rtl.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.min.css';
+@import './theme.css';
