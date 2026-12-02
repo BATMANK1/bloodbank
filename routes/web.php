@@ -9,8 +9,10 @@ use App\Http\Controllers\Donor\AppointmentController as MyAppointmentController;
 use App\Http\Controllers\Donor\DonationController as MyDonationController;
 use App\Http\Controllers\Donor\EligibilityController as MyEligibilityController;
 use App\Http\Controllers\Donor\ProfileController as MyProfileController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Staff\AppointmentController;
+use App\Http\Controllers\Staff\BloodRequestController;
 use App\Http\Controllers\Staff\BloodTypeController;
 use App\Http\Controllers\Staff\BloodUnitController;
 use App\Http\Controllers\Staff\DonationController;
@@ -109,6 +111,25 @@ Route::middleware('auth')->group(function () {
         Route::patch('/inventory/{blood_unit}/discard', [BloodUnitController::class, 'discard'])->name('blood-units.discard');
         Route::patch('/inventory/{blood_unit}/storage', [BloodUnitController::class, 'updateStorage'])->name('blood-units.storage');
     });
+
+    // Hospital blood requests (BloodRequestPolicy checks create / approve / fulfil and the status)
+    Route::middleware('can:requests.view')->group(function () {
+        Route::get('/blood-requests', [BloodRequestController::class, 'index'])->name('blood-requests.index');
+        Route::get('/blood-requests/create', [BloodRequestController::class, 'create'])->name('blood-requests.create');
+        Route::post('/blood-requests', [BloodRequestController::class, 'store'])->name('blood-requests.store');
+        Route::get('/blood-requests/{blood_request}', [BloodRequestController::class, 'show'])->name('blood-requests.show');
+        Route::patch('/blood-requests/{blood_request}/approve', [BloodRequestController::class, 'approve'])->name('blood-requests.approve');
+        Route::patch('/blood-requests/{blood_request}/reject', [BloodRequestController::class, 'reject'])->name('blood-requests.reject');
+        Route::patch('/blood-requests/{blood_request}/cancel', [BloodRequestController::class, 'cancel'])->name('blood-requests.cancel');
+        Route::get('/blood-requests/{blood_request}/fulfil', [BloodRequestController::class, 'preview'])->name('blood-requests.preview');
+        Route::post('/blood-requests/{blood_request}/fulfil', [BloodRequestController::class, 'fulfil'])->name('blood-requests.fulfil');
+        Route::get('/blood-requests/{blood_request}/slip', [BloodRequestController::class, 'slip'])->name('blood-requests.slip');
+    });
+
+    // Own notifications (every logged-in user)
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('/notifications/{id}/open', [NotificationController::class, 'open'])->name('notifications.open');
 
     // Donor portal: always the logged-in donor's own data (DonorPolicy::usePortal)
     Route::prefix('my')->name('my.')->group(function () {

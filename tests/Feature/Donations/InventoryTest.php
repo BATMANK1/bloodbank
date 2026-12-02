@@ -143,6 +143,6 @@ class InventoryTest extends TestCase
 
     public function test_the_expire_command_is_scheduled_daily_at_00_10(): void
     {
-        $this->artisan('schedule:list')->expectsOutputToContain('10 0 * * *')->assertSuccessful();
+        $this->assertScheduled('bloodbank:expire-units', '10 0 * * *');
     }
 }

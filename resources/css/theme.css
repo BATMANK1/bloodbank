@@ -103,3 +103,29 @@
 .auth-card.auth-card-wide {
     max-width: 720px;
 }
+
+/* Printable pages (issue slip, reports): plain black on white, no shadows. */
+.print-page {
+    background: #fff;
+}
+
+@media print {
+    body {
+        background: #fff !important;
+        font-size: 11pt;
+    }
+
+    .card {
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .slip-signatures {
+        break-inside: avoid;
+    }
+}

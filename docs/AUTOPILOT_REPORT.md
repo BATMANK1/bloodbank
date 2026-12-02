@@ -12,8 +12,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 2. Database schema, models, seeders | done | `df532ab` | 59 |
 | 3. Admin area | done | `08b3a7f` | 101 |
 | 4. Donors and appointments | done | `721811c` | 160 |
-| 5. Donations, screening, inventory | done | see `git log` ("Phase 5: donations, screening, inventory") | 192 |
-| 6. Blood requests and notifications | not started | - | - |
+| 5. Donations, screening, inventory | done | `0ba6321` | 192 |
+| 6. Blood requests and notifications | done | see `git log` ("Phase 6: blood requests and notifications") | 222 |
 | 7. Dashboards and reports | not started | - | - |
 | 8. Arabic, RTL, accessibility | not started | - | - |
 
@@ -84,6 +84,19 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - `inventory.manage` can discard available or reserved units only (issued/expired/discarded are final → 403).
 - The unit page shows only the donor code, never the donor's name or national ID. The staff donation page (`donations.view-all`) does show the donor's name.
 
+**Phase 6**
+- **Cancel permission**: SPEC names no permission for cancelling a request. Whoever has `requests.create` (admin, technician) can cancel a pending or approved one.
+- **Rejecting** records who rejected and when in `approved_by` / `approved_at` (the "decided by" columns), plus `rejection_reason`.
+- **Fulfilment never issues reserved units**: only `available`, unexpired units are picked. Nothing in the app reserves units yet (the status exists for the future).
+- **Partial fulfilment** can be repeated: a `partially_fulfilled` request can receive more units later until it is complete. `fulfilled_at` is set only when it is complete.
+- **Fulfil with no matching units** shows an error and changes nothing, so an emergency request is not auto-approved when nothing can be issued.
+- **Emergency notification** goes to every active user who has `requests.fulfil` (admins and technicians), chosen by permission, not by role.
+- **Low-stock summary** goes to users with the role in `config/bloodbank.php` → `low_stock_notify_role` (default `admin`), because SPEC says "admins". It counts pairs with fewer than 5 available units, 0 included, so the demo data shows about 30 low pairs.
+- **Donor self-cancelling** an appointment sends no notification (the donor did it). Cancellation by staff or because a drive was cancelled does.
+- **Notification texts** are stored as a translation key + parameters and translated when displayed (ready for Arabic in Phase 8). Staff/system names inside them (hospital name, blood type) are stored as they were.
+- Opening a notification is a small POST form (it changes "read" state), not a plain link.
+- The issue slip uses a separate print layout with a Print button. There is no PDF export (not in the spec).
+
 ## Blocked
 
 Nothing so far.
@@ -129,6 +142,14 @@ Nothing so far.
 - Run `php artisan bloodbank:expire-units` and `php artisan schedule:list` (00:10 daily).
 - As donor@: My donations shows the history with a thank-you note and no lab details.
 
+**Phase 6**
+- As tech@: create an *emergency* request for O+ red cells. Log in as admin@ and check the bell shows a new notification. As tech@, open the request → "Issue units": the preview lists O+ units first, then O-, earliest expiry first. Confirm, then print the slip (browser print preview should show no menus).
+- As tech@: try a *normal* pending request: there is no "Issue units" button. As admin@: approve one, reject one (reason required), cancel one.
+- Request a type with no stock (e.g. AB- plasma) and check the "no compatible units" message.
+- As admin@: confirm a donor appointment (Appointments), then log in as that donor and check the bell and the notifications page. Click "Mark all as read".
+- Run `php artisan bloodbank:low-stock-alert` and check admin@'s notifications. `php artisan schedule:list` shows 00:10 and 08:00.
+- Screen reader: the bell reads "Notifications: 2 unread".
+
 ## How to try it
 
 | Feature | Account |
@@ -143,3 +164,6 @@ Nothing so far.
 | My eligibility, My appointments (book/cancel), My donor profile | `donor@bloodbank.test` or `donor2@bloodbank.test` |
 | Record donation, screening, donations list, inventory, stock summary | `tech@bloodbank.test` |
 | My donations | `donor@bloodbank.test` |
+| Hospital requests: create, issue units, slip | `tech@bloodbank.test` |
+| Hospital requests: approve / reject | `admin@bloodbank.test` |
+| Notifications (bell in the navbar) | any account |

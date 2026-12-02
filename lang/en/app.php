@@ -67,6 +67,8 @@ return [
         'inventory_section' => 'Inventory',
         'inventory' => 'Blood units',
         'stock' => 'Stock summary',
+        'blood_requests' => 'Hospital requests',
+        'notifications' => 'Notifications',
     ],
 
     'dashboard' => [

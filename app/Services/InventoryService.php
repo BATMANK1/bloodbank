@@ -12,6 +12,7 @@ use App\Models\BloodUnit;
 use App\Models\Donation;
 use App\Models\Screening;
 use App\Models\User;
+use App\Notifications\DonationApproved;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -75,6 +76,8 @@ class InventoryService
             foreach ($this->componentsFor($donation->donation_type, (bool) ($data['separate'] ?? false)) as $component) {
                 $this->createUnit($donation, $bloodType, $component);
             }
+
+            $donor->user()->first()?->notify(new DonationApproved($donation));
 
             return $screening;
         });

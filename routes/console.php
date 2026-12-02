@@ -8,3 +8,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('bloodbank:expire-units')->dailyAt('00:10');
+Schedule::command('bloodbank:low-stock-alert')->dailyAt('08:00');

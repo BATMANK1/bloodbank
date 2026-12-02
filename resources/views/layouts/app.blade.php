@@ -28,6 +28,16 @@
                 <ul class="navbar-nav ms-auto align-items-center">
                     @include('layouts.partials.language-switcher')
 
+                    <li class="nav-item">
+                        <a href="{{ route('notifications.index') }}" class="nav-link position-relative px-2" @if (request()->routeIs('notifications.*')) aria-current="page" @endif>
+                            <i class="bi bi-bell fs-5" aria-hidden="true"></i>
+                            <span class="visually-hidden">{{ __('notifications.title') }}: {{ trans_choice('notifications.unread_count', $unreadNotificationsCount, ['count' => $unreadNotificationsCount]) }}</span>
+                            @if ($unreadNotificationsCount > 0)
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark" aria-hidden="true">{{ $unreadNotificationsCount > 99 ? '99+' : $unreadNotificationsCount }}</span>
+                            @endif
+                        </a>
+                    </li>
+
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle me-1" aria-hidden="true"></i>

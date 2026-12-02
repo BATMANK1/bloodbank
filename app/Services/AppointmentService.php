@@ -8,6 +8,8 @@ use App\Models\Appointment;
 use App\Models\BloodDrive;
 use App\Models\Donor;
 use App\Models\User;
+use App\Notifications\AppointmentCancelled;
+use App\Notifications\AppointmentConfirmed;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -89,6 +91,8 @@ class AppointmentService
         $this->ensureStatus($appointment, [AppointmentStatus::Pending], 'cannot_confirm');
 
         $appointment->update(['status' => AppointmentStatus::Confirmed, 'handled_by' => $by->id]);
+
+        $this->donorUser($appointment)?->notify(new AppointmentConfirmed($appointment));
     }
 
     /**
@@ -101,6 +105,8 @@ class AppointmentService
         $this->ensureStatus($appointment, AppointmentStatus::open(), 'cannot_cancel');
 
         $appointment->update(['status' => AppointmentStatus::Cancelled, 'handled_by' => $by->id]);
+
+        $this->donorUser($appointment)?->notify(new AppointmentCancelled($appointment));
     }
 
     /**
@@ -134,6 +140,14 @@ class AppointmentService
             ->get()
             ->reject(fn (BloodDrive $drive) => $drive->isFull())
             ->values();
+    }
+
+    /**
+     * The login of the appointment's donor, to send a notification to.
+     */
+    public function donorUser(Appointment $appointment): ?User
+    {
+        return User::whereRelation('donor', 'id', $appointment->donor_id)->first();
     }
 
     /**

@@ -49,6 +49,9 @@ return [
     /** A blood type + component with fewer available units than this is "low stock". */
     'low_stock_threshold' => 5,
 
+    /** Role whose users get the daily low-stock summary (SPEC §5: admins). */
+    'low_stock_notify_role' => 'admin',
+
     /** "Expiring soon" window used on dashboards and the inventory filter. */
     'expiring_soon_days' => 7,
 

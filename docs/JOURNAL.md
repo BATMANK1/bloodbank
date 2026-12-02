@@ -157,3 +157,30 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code built this phase from `docs/PHASES.md` in autopilot mode, smoke-tested every page over HTTP and screened one donation live on MySQL.
+
+---
+
+## 2026-12-02: Phase 6, hospital blood requests and notifications
+**Done**
+- `BloodRequestService` with `create`, `approve`, `reject` (with a reason), `cancel`, `preview` and `fulfil`, following SPEC §5:
+  - **Fulfilment**: available, unexpired units of the same component whose type is compatible with the patient's type (compatibility table, matching component group). Exact type first, then earliest expiry. It runs in a transaction that locks the request and the chosen units (`lockForUpdate`). Units become `issued` with `blood_request_id` and `issued_at`. The request becomes `fulfilled` or `partially_fulfilled`, and a partial request can be fulfilled again later.
+  - **Emergency**: a pending emergency request can be fulfilled straight away. The approval is recorded with the technician, the time and a note.
+  - **Cancel**: only pending or approved requests.
+- **Screens**: request list with status, urgency, hospital and blood type filters (open and most urgent first), urgency and status badges, and "x of y units issued"; create form with a generated `RQ-2026-00031` code; request page with a progress bar, details and issued units; approve/reject (reject asks for a reason in a dialog), "Issue units" opens a preview of the exact units and asks to confirm, and cancel. `BloodRequestPolicy` combines the permission with the status, so buttons only show when they can work.
+- **Printable issue slip** using a new `layouts/print` (no navbar or sidebar, a Print button hidden when printing) and `@media print` rules, with signature lines.
+- **Database notifications** (notifications table): appointment confirmed/cancelled by staff (also when a blood drive is cancelled), donation approved after screening, new emergency request (to every active user with `requests.fulfil`), and the daily low-stock summary (to admins). Only a translation key and parameters are stored, so the message is translated when shown. Bell icon with an unread badge and screen-reader text in the navbar (a view composer gives the count, so the layout has no query), notifications page, "open" marks one as read, and "mark all as read".
+- `php artisan bloodbank:low-stock-alert`, scheduled daily at 08:00. It sends nothing when no stock is low.
+
+**Problems and solutions**
+- The notifications page itself needed the unread count, but the view composer was only registered for the layout. It is now registered for both views.
+- Checking the schedule through `schedule:list` output was fragile. A new `assertScheduled()` helper in `tests/TestCase.php` reads the scheduled events directly.
+- A test looked for the word "Approve" to check the button was hidden, but "Approved by" also contains it. The test now looks for the approve URL instead.
+- Live check on MySQL: an approved O+ request for 3 red-cell units got the only compatible unit and became partially fulfilled. The low-stock command notified the admin.
+
+**Tests** (222 in total, 30 new, in `tests/Feature/Requests`)
+- `BloodRequestFulfilmentTest` (10): exact type then earliest expiry, incompatible/other component/expired/reserved never issued, plasma compatibility table, partial then completed, two fulfilments never share a unit, pending normal request can't be fulfilled, emergency auto-approval recorded, fulfilled can't be cancelled or fulfilled again, preview changes nothing, issue slip.
+- `BloodRequestManagementTest` (9): donor 403 on all 10 routes, technician can't approve/reject, generated code, validation (inactive hospital, units, urgency, past date), approve, reject with reason, cancel pending/approved, list filters, progress shown.
+- `NotificationsTest` (11): confirm/cancel → donor, drive cancellation → donor, screening passed → donor (not when failed), emergency → admin + technician but not donor, normal request sends nothing, low-stock → admins only, nothing when stock is fine, schedule 08:00, bell count and translated text, open/mark all as read, can't open someone else's notification (404).
+
+**AI use**
+- Claude Code built this phase from `docs/PHASES.md` in autopilot mode and checked fulfilment and the low-stock alert live on MySQL.

@@ -6,6 +6,8 @@ use App\Enums\AppointmentStatus;
 use App\Enums\BloodDriveStatus;
 use App\Models\BloodDrive;
 use App\Models\User;
+use App\Notifications\AppointmentCancelled;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -21,16 +23,24 @@ class BloodDriveService
      */
     public function cancel(BloodDrive $drive, User $by): int
     {
-        return DB::transaction(function () use ($drive, $by): int {
+        $cancelled = DB::transaction(function () use ($drive, $by): Collection {
             $drive->update(['status' => BloodDriveStatus::Cancelled]);
 
-            return $drive->appointments()
-                ->open()
-                ->update([
-                    'status' => AppointmentStatus::Cancelled,
-                    'notes' => __('drives.cancelled_note'),
-                    'handled_by' => $by->id,
-                ]);
+            $appointments = $drive->appointments()->open()->with('donor.user')->get();
+
+            $drive->appointments()->whereKey($appointments->modelKeys())->update([
+                'status' => AppointmentStatus::Cancelled,
+                'notes' => __('drives.cancelled_note'),
+                'handled_by' => $by->id,
+            ]);
+
+            return $appointments;
         });
+
+        foreach ($cancelled as $appointment) {
+            $appointment->donor?->user?->notify(new AppointmentCancelled($appointment));
+        }
+
+        return $cancelled->count();
     }
 }
