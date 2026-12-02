@@ -108,8 +108,53 @@
                     </div>
                 </section>
             </div>
+
+            <div class="col-12">
+                <section class="card shadow-sm" aria-labelledby="telegram-title">
+                    <div class="card-body">
+                        <h2 class="h5" id="telegram-title"><i class="bi bi-telegram me-1" aria-hidden="true"></i>{{ __('telegram.profile.title') }}</h2>
+                        <p class="text-body-secondary small">{{ __('telegram.profile.intro') }}</p>
+
+                        @if (! $telegramConfigured)
+                            <p class="mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>{{ __('telegram.profile.not_configured') }}</p>
+                        @elseif ($user->telegram_chat_id)
+                            <p><i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>{{ __('telegram.profile.linked') }}</p>
+                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#telegram-unlink">
+                                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>{{ __('telegram.profile.disconnect') }}
+                            </button>
+                        @else
+                            <p><i class="bi bi-dash-circle me-1" aria-hidden="true"></i>{{ __('telegram.profile.not_linked') }}</p>
+
+                            @if (session('telegramCode'))
+                                <div class="alert alert-success" role="status">
+                                    <label for="telegram-code" class="form-label fw-semibold">{{ __('telegram.profile.code_label') }}</label>
+                                    <input type="text" id="telegram-code" class="form-control font-monospace" value="/link {{ session('telegramCode') }}" readonly aria-describedby="telegram-code-help" dir="ltr">
+                                    <div id="telegram-code-help" class="form-text">{{ __('telegram.profile.code_help', ['code' => session('telegramCode'), 'minutes' => $telegramCodeMinutes]) }}</div>
+                                </div>
+                            @endif
+
+                            <form method="POST" action="{{ route('telegram.link') }}">
+                                @csrf
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-telegram me-1" aria-hidden="true"></i>{{ __('telegram.profile.connect') }}
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                </section>
+            </div>
         @endcan
     </div>
+
+    @if ($telegramConfigured && $user->telegram_chat_id)
+        <x-confirm-modal
+            id="telegram-unlink"
+            :action="route('telegram.unlink')"
+            :title="__('telegram.profile.disconnect')"
+            :message="__('telegram.profile.disconnect_confirm')"
+            :confirm-label="__('telegram.profile.disconnect')"
+        />
+    @endif
 
     @foreach ($tokens as $token)
         <x-confirm-modal

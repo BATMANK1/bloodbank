@@ -2,10 +2,13 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Channels\TelegramChannel;
+use App\Services\TelegramService;
 use Illuminate\Notifications\Notification;
 
 /**
- * Base for the in-app (database) notifications of SPEC §5.
+ * Base for the notifications of SPEC §5: in the app (database) and, for
+ * users who linked Telegram, also in Telegram (SPEC §12).
  *
  * Only a translation key and its parameters are stored, so the text is
  * translated when it is shown, in the reader's language.
@@ -37,7 +40,25 @@ abstract class BloodBankNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        $channels = ['database'];
+
+        if (filled($notifiable->telegram_chat_id ?? null) && app(TelegramService::class)->isConfigured()) {
+            $channels[] = TelegramChannel::class;
+        }
+
+        return $channels;
+    }
+
+    /**
+     * The Telegram message: the same text in the user's language, with a link.
+     */
+    public function toTelegram(object $notifiable): string
+    {
+        $params = array_map(fn (string|int $value) => e((string) $value), $this->messageParams());
+        $text = __($this->messageKey(), $params, $notifiable->locale ?? null);
+        $url = $this->url();
+
+        return $url ? $text."\n".$url : $text;
     }
 
     /**

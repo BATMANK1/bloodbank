@@ -16,6 +16,8 @@ return [
     'donation_approved' => 'شكرًا لك! تم اعتماد تبرعك بتاريخ :date وأصبح بإمكانه مساعدة المرضى.',
     'emergency_request' => 'طلب طارئ :code من :hospital: عدد :units وحدات من فصيلة :type.',
     'low_stock' => 'نقص في المخزون في :count من أزواج الفصيلة والمكوّن: :items.',
+    'appointment_reminder' => 'تذكير: لديك موعد للتبرع بالدم غدًا، :date، في :place. شكرًا لك!',
+    'reminders_sent' => 'تم إرسال :count تذكير/تذكيرات بالمواعيد ليوم :date.',
 
     'low_stock_none' => 'لا توجد فصيلة منخفضة المخزون. لم يُرسل أي إشعار.',
     'low_stock_sent' => 'نقص في :count من الأزواج. تم إشعار :users من المستخدمين.',

@@ -390,3 +390,38 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code built the server in autopilot mode after reading the laravel/mcp source and docs. It has not been tried from a real Claude client yet (see Human checks).
+
+## 2026-12-02: Phase 13, Telegram bot
+**Done**
+- `TELEGRAM_BOT_TOKEN` in `.env.example` and `config/services.php` (`services.telegram`).
+- `TelegramService`: `sendMessage` (HTML mode; failures are logged and return false) and `getUpdates` (long polling) with Laravel's HTTP client.
+- `TelegramLinkService`: one-time codes in the cache for 10 minutes, `link`, `unlink`, `userForChat` (active users only).
+- `TelegramBotService`: parses a message and runs the command. Each command checks permissions like the web (`inventory.view`, `requests.view`, `drives.view`, `appointments.book-own` + the donor portal policy, `cancelOwn`), calls our services and replies in the user's language.
+  - Everyone: /start, /help, /link, /unlink, /lang en|ar. Unlinked chats only get /start, /help, /link.
+  - Donors: /eligibility, /appointments, /drives, /book, /cancel.
+  - Staff: /stock [type], /requests [status], /expiring.
+  - Unknown commands get the help text.
+- `php artisan telegram:poll` (`--once`, `--timeout`): the polling loop, the offset kept in the cache, and errors reported without stopping the bot.
+- `TelegramChannel` notification channel: every SPEC §5 notification also goes to linked users, in their language with a link.
+- New `AppointmentReminder` notification and `bloodbank:appointment-reminders`, scheduled daily at 18:00.
+- Profile page section "Telegram": Connect (shows `/link CODE`), linked state, Disconnect with a confirm dialog, and a "not set up" text without a token.
+- `lang/{en,ar}/telegram.php` and the new keys in `notifications.php`. README section "Telegram bot".
+
+**Problems and solutions**
+- Windows PHP has no pcntl, so Ctrl+C can't be caught there. `trap()` is used where signals exist. The offset is saved before each message is handled, so stopping at any moment is safe.
+- In the tests, a second `Http::fake` did not replace the one from `setUp()` (the first matching stub wins). The fake became one closure that returns the test's `$updates` for `getUpdates`.
+- A command from an unlinked chat must not leak data, so the check "linked?" comes before any command except /start, /help and /link.
+
+**Tests**
+- `tests/Feature/TelegramBotTest.php` (16 tests, all with `Http::fake`):
+  - Linking: code from the profile page, wrong, expired and reused codes, unlink from the bot and from the page, guest redirected.
+  - Donor commands: eligible, not eligible with the next date, book/list/cancel, another donor's appointment refused.
+  - Staff commands: stock, expiring and requests, with invalid arguments.
+  - Refusals both ways, deactivated user, language and /lang.
+  - Notifications: sent to linked chats only, nothing without a token.
+  - telegram:poll: answers an update and saves the offset; refuses without a token.
+  - Reminders: tomorrow's open appointments only, plus the 18:00 schedule.
+- 319 tests passing.
+
+**AI use**
+- Claude Code wrote the bot in autopilot mode. It was not tried with a real Telegram bot (no token here), see Human checks.

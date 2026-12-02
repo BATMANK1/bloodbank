@@ -16,6 +16,8 @@ return [
     'donation_approved' => 'Thank you! Your donation of :date has been approved and can now help patients.',
     'emergency_request' => 'Emergency request :code from :hospital: :units units for blood type :type.',
     'low_stock' => 'Low stock in :count blood type and component pairs: :items.',
+    'appointment_reminder' => 'Reminder: you have a blood donation appointment tomorrow, :date, at :place. Thank you!',
+    'reminders_sent' => 'Sent :count appointment reminder(s) for :date.',
 
     'low_stock_none' => 'No blood type is low on stock. No notification sent.',
     'low_stock_sent' => 'Low stock in :count pairs. Notified :users users.',

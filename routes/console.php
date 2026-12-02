@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('bloodbank:expire-units')->dailyAt('00:10');
 Schedule::command('bloodbank:low-stock-alert')->dailyAt('08:00');
+Schedule::command('bloodbank:appointment-reminders')->dailyAt('18:00');

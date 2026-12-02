@@ -21,6 +21,7 @@ use App\Http\Controllers\Staff\DonationController;
 use App\Http\Controllers\Staff\DonorController;
 use App\Http\Controllers\Staff\ReportController;
 use App\Http\Controllers\Staff\ScreeningController;
+use App\Http\Controllers\TelegramLinkController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -50,6 +51,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('/profile/tokens/{tokenId}', [ApiTokenController::class, 'destroy'])
             ->whereNumber('tokenId')
             ->name('api-tokens.destroy');
+
+        // Telegram link (SPEC 12): one-time code for /link, or disconnect
+        Route::post('/profile/telegram', [TelegramLinkController::class, 'store'])->name('telegram.link');
+        Route::delete('/profile/telegram', [TelegramLinkController::class, 'destroy'])->name('telegram.unlink');
     });
 
     // Admin: users

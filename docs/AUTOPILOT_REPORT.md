@@ -19,7 +19,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 9. REST API | done | `5e1853e` | 292 |
 | 10. SOAP service and web services demo | **blocked** (soap extension not loaded) | - | - |
 | 11. Desktop client (Python) | done | `bb06f31` | 292 PHP + 6 Python |
-| 12. MCP server | done | see `git log` ("Phase 12: MCP server") | 303 |
+| 12. MCP server | done | `37d794b` | 303 |
+| 13. Telegram bot | done | see `git log` ("Phase 13: Telegram bot") | 319 |
 
 ## Decisions to review
 
@@ -180,6 +181,19 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - **Errors**: rule violations (`ValidationException`) and permission errors become MCP tool errors with the message, so the AI can explain them. The tool texts are English (an AI reads them); messages from the services stay translated by the user's locale.
 - **Dashboard tool** leaves out the chart datasets and sends their one-sentence summaries instead.
 
+**Phase 13**
+- **Three classes**: `TelegramService` (HTTP calls only: sendMessage, getUpdates), `TelegramLinkService` (one-time codes, link, unlink) and `TelegramBotService` (one method per command). `telegram:poll` only fetches updates and passes them on.
+- **Offset**: the next update id is stored in the cache (`telegram:poll-offset`) *before* a message is handled, so a message that crashes the bot is not retried forever. Errors from one message are reported and the loop continues.
+- **Ctrl+C**: `trap(SIGINT)` lets the loop finish its batch where signals exist (Linux/macOS). PHP on Windows has no pcntl, so Ctrl+C simply ends the process, which is safe because the offset is saved per message.
+- **Link codes**: 8 random letters/digits, 10 minutes, single use; creating a new code cancels the old one. Linking a chat that was linked to another account moves it. Deactivated users count as unlinked.
+- **Language**: linked users get their account locale (`/lang` changes it, also for the website). Unlinked chats get the Telegram app language when it is en/ar, else English.
+- **Booking**: `/book 0 ...` means the main centre (the SPEC syntax always needs a drive id). The web form's rules (`BookAppointmentRequest`) and `AppointmentService` apply, so errors are the same as on the website.
+- **`/requests`** without a status shows the open ones (pending, approved, partially fulfilled), newest first, max 15. `/expiring` uses the "expiring soon" window (7 days), max 20.
+- **Notifications**: `BloodBankNotification::via()` adds the Telegram channel only for users with a linked chat and only when a bot token is set; the in-app notification is always stored. Telegram failures are logged and never break the web request. Messages use Telegram's HTML mode; user data is escaped.
+- **Reminders**: `bloodbank:appointment-reminders` (daily 18:00) sends a new in-app + Telegram notification `AppointmentReminder` for tomorrow's pending and confirmed appointments of active donors.
+- **Profile page**: the Telegram section shows "not set up" when `TELEGRAM_BOT_TOKEN` is empty, so the demo without a bot still looks right.
+- The README got its Telegram section now; Phase 14 rewrites the rest of the (still default) README.
+
 ## Blocked
 
 **Phase 10: SOAP service and web services demo** (run of 2026-12-02)
@@ -276,6 +290,13 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - `php artisan mcp:inspector mcp/bloodbank`: connect with the bearer header, read both resources and get the `weekly-stock-report` prompt.
 - Checked by the autopilot only through tests and raw JSON-RPC calls (curl to the web server, and stdin to `mcp:start`); not yet from a real Claude client.
 
+**Phase 13**
+- **No real bot was used** (there is no token in this environment); everything was tested with `Http::fake`. Create a bot with @BotFather, set `TELEGRAM_BOT_TOKEN`, run `php artisan config:clear` and `php artisan telegram:poll` (README → "Telegram bot").
+- As `donor@`: My profile → Telegram → Connect, send `/link CODE`, then `/help`, `/eligibility`, `/drives`, `/book <id> <date time>`, `/appointments`, `/cancel <id>`, `/lang ar`.
+- As `tech@` (another Telegram account, or `/unlink` first): `/stock`, `/stock O-`, `/requests`, `/requests approved`, `/expiring`; check `/eligibility` is refused.
+- Confirm a donor's appointment on the website while the donor is linked: the message arrives in Telegram. Run `php artisan bloodbank:appointment-reminders` with an appointment tomorrow.
+- Check the Arabic bot texts with a native speaker, and how Telegram shows mixed Arabic/English lines (commands, dates).
+
 ## How to try it
 
 | Feature | Account |
@@ -300,3 +321,4 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | API tokens page | any account → My profile → "API tokens" |
 | Desktop client (`clients/desktop`) | donor screens: `donor@` / `donor2@`; stock and requests: `tech@` (or `admin@`) |
 | MCP server (Claude Code / Desktop, `docs/MCP.md`) | a token of `tech@` or `admin@` for staff tools, of `donor@` for donor tools |
+| Telegram bot (needs `TELEGRAM_BOT_TOKEN`, README) | link from My profile → Telegram: `donor@` for donor commands, `tech@` for staff commands |

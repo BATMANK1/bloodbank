@@ -7,6 +7,23 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Telegram bot
+
+The bot answers commands and also delivers the app's notifications (SPEC §12). It uses Laravel's HTTP client and long polling, so no public URL is needed on Laragon.
+
+1. **Create the bot**: in Telegram, open a chat with **@BotFather**, send `/newbot`, choose a name and a username ending in `bot`. BotFather replies with a token like `123456789:AA...`.
+2. **Set the token**: put it in `.env` as `TELEGRAM_BOT_TOKEN=123456789:AA...`, then run `php artisan config:clear`.
+3. **Run the bot**: `php artisan telegram:poll` (keep the window open; Ctrl+C stops it). The last handled message is remembered, so restarting never answers twice.
+4. **Link your account**: on the website open **My profile → Telegram → Connect Telegram**, then send the shown `/link CODE` to your bot within 10 minutes. `/unlink` (or "Disconnect Telegram" on the profile page) removes the link.
+
+| Who | Commands |
+|---|---|
+| Everyone | `/start`, `/help`, `/link CODE`, `/unlink`, `/lang en` or `/lang ar` |
+| Donors | `/eligibility`, `/appointments`, `/drives`, `/book DRIVE_ID YYYY-MM-DD HH:MM` (DRIVE_ID `0` = main centre), `/cancel ID` |
+| Staff | `/stock [A+]`, `/requests [status]`, `/expiring` |
+
+Commands check the same permissions as the website and reply in the user's language. Chats that are not linked can only use `/start`, `/help` and `/link`. Linked users also get their notifications in Telegram, including the appointment reminder that `bloodbank:appointment-reminders` sends every day at 18:00 (run `php artisan schedule:work` locally).
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
