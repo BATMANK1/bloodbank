@@ -54,6 +54,17 @@ enum AppointmentStatus: string implements HasBadge
         return [self::Pending, self::Confirmed];
     }
 
+    /**
+     * Appointments that take a place at a blood drive (everything except
+     * cancelled and no-show).
+     *
+     * @return list<self>
+     */
+    public static function occupyingSlot(): array
+    {
+        return [self::Pending, self::Confirmed, self::Completed];
+    }
+
     public function isOpen(): bool
     {
         return in_array($this, self::open(), true);

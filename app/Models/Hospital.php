@@ -19,6 +19,16 @@ class Hospital extends Model
     /** @use HasFactory<HospitalFactory> */
     use HasFactory, SoftDeletes;
 
+    /**
+     * New hospitals get the next free code (HSP-011) automatically.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Hospital $hospital): void {
+            $hospital->code ??= static::nextCode();
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -40,6 +50,23 @@ class Hospital extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
+    }
+
+    /**
+     * Search by name, code or phone.
+     *
+     * @param  Builder<Hospital>  $query
+     */
+    public function scopeSearch(Builder $query, ?string $term): void
+    {
+        if (blank($term)) {
+            return;
+        }
+
+        $query->where(fn (Builder $q) => $q
+            ->where('name', 'like', "%$term%")
+            ->orWhere('code', 'like', "%$term%")
+            ->orWhere('phone', 'like', "%$term%"));
     }
 
     /**

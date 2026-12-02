@@ -3,6 +3,36 @@
     @can('dashboard.view')
         <x-nav-link route="dashboard" icon="speedometer2" :label="__('app.nav.dashboard')" />
     @endcan
+</ul>
+
+@canany(['drives.view', 'hospitals.view', 'inventory.view'])
+    <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.blood_bank') }}</h3>
+    <ul class="nav nav-pills flex-column gap-1">
+        @can('drives.view')
+            <x-nav-link route="blood-drives.index" active="blood-drives.*" icon="calendar-heart" :label="__('app.nav.blood_drives')" />
+        @endcan
+        @can('hospitals.view')
+            <x-nav-link route="hospitals.index" active="hospitals.*" icon="hospital" :label="__('app.nav.hospitals')" />
+        @endcan
+        @can('inventory.view')
+            <x-nav-link route="blood-types.index" icon="droplet-half" :label="__('app.nav.blood_types')" />
+        @endcan
+    </ul>
+@endcanany
+
+@canany(['users.manage', 'roles.manage'])
+    <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.administration') }}</h3>
+    <ul class="nav nav-pills flex-column gap-1">
+        @can('users.manage')
+            <x-nav-link route="users.index" active="users.*" icon="people" :label="__('app.nav.users')" />
+        @endcan
+        @can('roles.manage')
+            <x-nav-link route="roles.index" active="roles.*" icon="shield-lock" :label="__('app.nav.roles')" />
+        @endcan
+    </ul>
+@endcanany
+
+<ul class="nav nav-pills flex-column gap-1 mt-3 border-top pt-3">
     @can('profile.manage-own')
         <x-nav-link route="profile.edit" icon="person-gear" :label="__('app.nav.profile')" />
     @endcan

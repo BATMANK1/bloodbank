@@ -76,3 +76,31 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code designed the schema from SPEC §4, wrote `docs/ERD.md` and the seeders in autopilot mode.
+
+---
+
+## 2026-12-02: Phase 3, admin area
+**Done**
+- Reusable Blade components in `resources/views/components`: `page-header` (h1 + breadcrumbs + actions slot), `status-badge` (colour, icon and text from any enum that implements `HasBadge`), `stat-card`, `empty-state`, `confirm-modal`, `data-table` (responsive table with caption), `sortable-th` (sort links with `aria-sort`), and `form.input` / `form.select` / `form.textarea` (label, help text, error with `aria-describedby` and `aria-invalid`).
+- **Users** (`users.manage`): list with search (name, email, phone), role and status filters, sorting and pagination; create staff accounts (any role except donor); edit name, email, phone and role; activate/deactivate (deactivating also revokes the user's API tokens); send a password reset link. An admin cannot deactivate themselves (`UserPolicy::toggleActive`) or give themselves a role without `users.manage` (`UpdateUserRequest::after`).
+- **Roles & permissions** (`roles.manage`): roles with user and permission counts; create a role; edit its permissions in a checkbox grid grouped by module, with the SPEC §3 meaning of each permission. Built-in roles can't be deleted or renamed, a role still in use can't be deleted, and an admin can't remove `roles.manage` from their own role. `RoleService` clears spatie's permission cache after every change, so changes apply at once.
+- **Hospitals**: list (search, city and status filters, sorting) and detail page with the latest requests for `hospitals.view`; create/edit/soft delete for `hospitals.manage`. The hospital code (`HSP-011`) is generated in the model's `creating` event.
+- **Blood drives**: list (search, city and status filters, sorting) with booked places vs capacity as text plus a progress bar, and a detail page, for `drives.view` (donors too). Plan/edit/cancel for `drives.manage`. The capacity can't go below the places already booked. Cancelling a drive (`BloodDriveService::cancel`) also cancels its open appointments. Donors don't see who booked at a drive.
+- **Blood types**: read-only page with the 8 types and two compatibility matrices (red cells, plasma), each cell with an icon and a hidden text "Compatible / Not compatible".
+- `EnsureUserIsActive` middleware logs out a user whose account is deactivated while logged in.
+- Sidebar grouped into "Blood bank" and "Administration", each link wrapped in `@can`.
+
+**Problems and solutions**
+- A test that checked the validation messages on the page after a failed POST found no errors. Debugging showed the app was fine: Laravel 13 stores the session as JSON, and calling `assertSessionHasErrors()` in the test before the next request emptied the error bag. I split it into two tests: one checks the session errors, the other loads the form and checks `aria-invalid` and `aria-describedby`.
+- Checking that a list "does not show" the admin failed because the admin's own name is in the navbar. These tests now look at the paginated data the controller passed to the view.
+- spatie's `Role` model is outside `App\Models`, so Laravel can't find `RolePolicy` by itself. It is registered with `Gate::policy()` in `AppServiceProvider`.
+
+**Tests** (101 in total, 42 new, in `tests/Feature/Admin`)
+- `UserManagementTest`: 403 for technician and donor on every route, guest redirect, list with search/role/status/sort, create plus validation, errors linked with `aria-describedby`, update plus validation, can't remove own admin access, deactivate/reactivate revokes tokens, can't deactivate self, deactivated user logged out, reset link sent.
+- `RoleManagementTest`: 403s, user counts, module grouping, create a role and its permissions work at once, removing a permission takes effect immediately, validation, built-in names locked, can't lock yourself out, built-in roles can't be deleted, role in use can't be deleted.
+- `HospitalManagementTest`: donor 403, technician view-only, search/filters/sort, generated code, validation, update and deactivate, soft delete.
+- `BloodDriveManagementTest`: all roles can view, technician and donor can't manage, donor doesn't see bookings, booked vs capacity and filters, create, validation, capacity not below bookings, cancel cascades to open appointments.
+- `BloodTypePageTest`: both matrices with 63 text alternatives, donor 403.
+
+**AI use**
+- Claude Code built the admin area from `docs/PHASES.md` in autopilot mode and smoke-tested every page over HTTP with each test account.

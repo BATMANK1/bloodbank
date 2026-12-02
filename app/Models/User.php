@@ -96,6 +96,23 @@ class User extends Authenticatable
     }
 
     /**
+     * Search by name, email or phone.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeSearch(Builder $query, ?string $term): void
+    {
+        if (blank($term)) {
+            return;
+        }
+
+        $query->where(fn (Builder $q) => $q
+            ->where('name', 'like', "%$term%")
+            ->orWhere('email', 'like', "%$term%")
+            ->orWhere('phone', 'like', "%$term%"));
+    }
+
+    /**
      * Only users that are allowed to log in.
      *
      * @param  Builder<User>  $query

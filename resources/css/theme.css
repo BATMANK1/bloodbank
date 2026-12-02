@@ -86,3 +86,16 @@
 .auth-card {
     max-width: 460px;
 }
+
+/* Forms that would be too wide on a large screen. */
+.form-narrow {
+    max-width: 720px;
+}
+
+.capacity-cell {
+    min-width: 10rem;
+}
+
+.progress-thin {
+    height: 0.5rem;
+}

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AppointmentStatus;
 use App\Enums\BloodDriveStatus;
 use Database\Factories\BloodDriveFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -44,6 +45,42 @@ class BloodDrive extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * Adds booked_count: appointments that take a place (SPEC: capacity).
+     *
+     * @param  Builder<BloodDrive>  $query
+     */
+    public function scopeWithBookedCount(Builder $query): void
+    {
+        $query->withCount(['appointments as booked_count' => fn (Builder $q) => $q
+            ->whereIn('status', AppointmentStatus::occupyingSlot())]);
+    }
+
+    /**
+     * Needs withBookedCount() on the query that loaded the drive.
+     */
+    public function isFull(): bool
+    {
+        return $this->booked_count >= $this->capacity;
+    }
+
+    /**
+     * Search by title, location or city.
+     *
+     * @param  Builder<BloodDrive>  $query
+     */
+    public function scopeSearch(Builder $query, ?string $term): void
+    {
+        if (blank($term)) {
+            return;
+        }
+
+        $query->where(fn (Builder $q) => $q
+            ->where('title', 'like', "%$term%")
+            ->orWhere('location', 'like', "%$term%")
+            ->orWhere('city', 'like', "%$term%"));
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\RoleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\View\View;
@@ -19,7 +20,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'userName' => $user->name,
-            'roleLabel' => Lang::has("roles.$role") ? __("roles.$role") : $role,
+            'roleLabel' => RoleService::label($role),
             'roleIntro' => Lang::has("app.dashboard.role_intro.$role")
                 ? __("app.dashboard.role_intro.$role")
                 : __('app.dashboard.role_intro.other'),

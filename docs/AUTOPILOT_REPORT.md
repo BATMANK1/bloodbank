@@ -9,7 +9,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | Phase | Status | Commit | Tests (total) |
 |---|---|---|---|
 | 1. Foundation, auth, RBAC | done | `8762f47` | 23 |
-| 2. Database schema, models, seeders | done | see `git log` ("Phase 2: database schema, models, seeders") | 59 |
+| 2. Database schema, models, seeders | done | `df532ab` | 59 |
+| 3. Admin area | done | see `git log` ("Phase 3: admin area") | 101 |
 
 ## Decisions to review
 
@@ -37,6 +38,19 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - The "Industrial city blood drive" has capacity 3 and is fully booked, to demo the "drive is full" rule in Phase 4. AB- and O- have no available units (low stock).
 - Seeders use `fake()->seed(2026)`, so the data is mostly the same on every run (dates move with today).
 
+**Phase 3**
+- **Blood types page permission**: SPEC names no permission for it, so it uses `inventory.view` (admin and technician). Donors get 403.
+- **Reset password** sends Laravel's password reset link (written to `storage/logs/laravel.log`), instead of the admin typing a new password for the user.
+- **Creating users**: the form offers every role except `donor` (donors come from self-registration). Editing a user offers every role, including donor.
+- **"Can't remove own admin role"** is written as "you can't give yourself a role without `users.manage`", so it also works for custom admin-like roles without a role-name check.
+- **Roles**: all three built-in roles (not only admin) are protected from deletion and renaming (`config/permissions.php` → `protected_roles`). A role that still has users can't be deleted. An admin can't untick `roles.manage` on their own role (lock-out protection).
+- **Deactivating** a user also deletes their API tokens. A user deactivated while logged in is logged out on the next request (`EnsureUserIsActive`).
+- **Cancelling a blood drive** also cancels its pending/confirmed appointments with the note "The blood drive was cancelled."
+- **Booked places** at a drive = appointments that are pending, confirmed or completed (cancelled and no-show free the place). Phase 4's booking rule uses the same definition (`AppointmentStatus::occupyingSlot()`).
+- Plain CRUD with no business rules (hospital and drive create/update) goes straight to the model from the controller. Actions with rules use services (`UserService`, `RoleService`, `BloodDriveService`).
+- The drive detail page shows the list of booked donors only to users with `appointments.view-all`.
+- The 403 page is Laravel's default error page. A styled one can come with the Phase 8 polish.
+
 ## Blocked
 
 Nothing so far.
@@ -56,9 +70,22 @@ Nothing so far.
 - Paste the Mermaid block of `docs/ERD.md` into https://mermaid.live (or view it on GitHub) and check the diagram renders.
 - Read `docs/ERD.md` section 1 and confirm the added columns and on-delete rules.
 
+**Phase 3**
+- As admin: Users → search, filter by role, sort by name. Create a technician, log in as them in a private window, then deactivate them from the admin window and reload the private window (you should be logged out).
+- As admin: open your own user and try to change your role to Technician (error) and look for the Deactivate button (not shown).
+- Roles & permissions: create a role `lab_supervisor` with a few permissions, give it to a user, check their sidebar. Untick "See blood units and stock" on the technician role, log in as tech@ and check that Blood types disappears and the page gives 403. Tick it back.
+- Hospitals: add, edit, deactivate and delete one. Log in as tech@ and check there are no Add/Edit/Delete buttons.
+- Blood drives: "Industrial city blood drive" shows "3 of 3 places booked" and "Full". Cancel a drive and see its appointments become cancelled. Log in as donor@ and check the drive page doesn't list other donors.
+- Blood types: check both matrices against the rules in SPEC §4. Use a screen reader (NVDA) on a matrix cell: it should say "Compatible" or "Not compatible".
+- Keyboard: open and close a confirm dialog with the keyboard only (Tab, Enter, Esc).
+
 ## How to try it
 
 | Feature | Account |
 |---|---|
 | Login, dashboard placeholder, profile | any of `admin@bloodbank.test`, `tech@bloodbank.test`, `donor@bloodbank.test`, `donor2@bloodbank.test` (password `password`) |
 | Registration | log out, then "Register" on the login page |
+| Users, Roles & permissions | `admin@bloodbank.test` |
+| Hospitals (view only), blood drives (view), blood types | `tech@bloodbank.test` |
+| Hospitals and blood drives (manage) | `admin@bloodbank.test` |
+| Blood drives as a donor (no booking list) | `donor@bloodbank.test` |

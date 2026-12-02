@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Policies\RolePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,5 +20,8 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! $this->app->isProduction());
 
         Paginator::useBootstrapFive();
+
+        // spatie's Role model is not in App\Models, so register its policy by hand.
+        Gate::policy(Role::class, RolePolicy::class);
     }
 }
