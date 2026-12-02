@@ -15,7 +15,7 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 5. Donations, screening, inventory | done | `0ba6321` | 192 |
 | 6. Blood requests and notifications | done | `ad2b572` | 222 |
 | 7. Dashboards and reports | done | `bf1342f` | 238 |
-| 8. Arabic, RTL, accessibility | done | see `git log` ("Phase 8: Arabic, RTL, accessibility") | 253 |
+| 8. Arabic, RTL, accessibility | done | `cfd4872` | 253 |
 
 ## Decisions to review
 
