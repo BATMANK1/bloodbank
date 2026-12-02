@@ -1,11 +1,133 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Blood Bank System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web application for a regional blood bank in Saudi Arabia, built with Laravel 13 for the CS383 project. It manages donors and their eligibility, donation appointments and blood drives, donations and lab screening, the blood inventory, and hospital blood requests. It works in **English and Arabic (RTL)**.
+
+Besides the website it has a **REST API**, a **desktop client** (Python), an **MCP server** so Claude can use the system, and a **Telegram bot**.
+
+> Status: all phases are done except the SOAP service (Phase 10), which is blocked because PHP's `soap` extension is not enabled in Laragon. See `docs/AUTOPILOT_REPORT.md` → "Blocked".
+
+## Features by role
+
+Access is controlled by **permissions**, not role names (see [docs/RBAC.md](docs/RBAC.md)). The three built-in roles:
+
+| Role | What they can do |
+|---|---|
+| **Admin** | Everything a technician can do, plus: users and roles (Roles & permissions page), hospitals and blood drives, approving or rejecting hospital requests, deleting donors, CSV export of reports |
+| **Technician** | Donors (register walk-ins, edit, deferrals), appointments (confirm, cancel, no-show), recording donations with vitals, lab screening (approve or reject, split into components), inventory (stock summary, discard, storage location), hospital requests (create, issue compatible units, print a slip), dashboard and reports |
+| **Donor** | Self-registration, own eligibility with reasons and the next eligible date, booking and cancelling appointments (main centre or a blood drive), own donation history, own profile, API tokens and Telegram link |
+
+Everyone gets notifications (the bell, and Telegram if linked), a dashboard with charts and "view as table", the language switch and an accessibility menu (larger text, high contrast).
+
+Business rules (SPEC §5):
+- **Eligibility**: age 18–65, weight ≥ 50 kg, days since the last donation by type, deferrals.
+- **Donation**: hemoglobin checked at donation time.
+- **Units**: created only from a passed screening, with a shelf life by component.
+- **Fulfilment**: compatibility by blood type, exact type first, then earliest expiry.
+- **Stock**: low-stock alerts, and units expire automatically.
+
+## Setup on Laragon (Windows)
+
+Requirements: **Laragon Full**, which includes PHP 8.3+, MySQL, Composer, Node.js and Python. Laragon must be running (**Start All**).
+
+1. **Get the code** into Laragon's web folder:
+   ```bash
+   cd C:\laragon\www
+   git clone <repository-url> bloodbank
+   cd bloodbank
+   ```
+2. **Install the dependencies**:
+   ```bash
+   composer install
+   npm install
+   ```
+3. **Create the environment file**:
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
+   The defaults already match Laragon: database `bloodbank`, user `root`, empty password, `APP_URL=http://bloodbank.test`. Mail goes to `storage/logs/laravel.log`.
+4. **Create the database** `bloodbank`: Laragon → **Database** (HeidiSQL) → right-click → Create new → Database, or run `mysql -u root -e "CREATE DATABASE bloodbank"`.
+5. **Create the tables and demo data**:
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+6. **Build the front end** (Bootstrap, icons, Chart.js via Vite):
+   ```bash
+   npm run build
+   ```
+7. **Open the site**: http://bloodbank.test. Laragon creates this address automatically for the `bloodbank` folder; if it doesn't open, use Laragon → Menu → Apache → Reload.
+
+Don't use `php artisan serve`; Laragon's Apache serves the app.
+
+## Test accounts
+
+All passwords are `password`.
+
+| Role | Email | Good for |
+|---|---|---|
+| Admin | `admin@bloodbank.test` | Full access: users, roles, hospitals, drives, approvals, reports export |
+| Technician | `tech@bloodbank.test` | Donors, appointments, donations, screening, inventory, issuing units |
+| Donor | `donor@bloodbank.test` | Eligible donor with 3 approved donations and a confirmed upcoming appointment |
+| Donor | `donor2@bloodbank.test` | Not eligible (donated recently): shows the eligibility reasons and next date |
+
+The seeders also create 3 more technicians, 40 donors, 10 hospitals, 8 blood drives, 60 appointments, 50 donations, 90+ blood units and 30 hospital requests. Their names are Arabic and their cities Saudi. Some blood types are low on stock and some units expire soon.
+
+## Everyday commands
+
+| Task | Command |
+|---|---|
+| Run all tests | `php artisan test` |
+| Check / fix code style | `vendor/bin/pint --test` / `vendor/bin/pint` |
+| Reset the database with demo data | `php artisan migrate:fresh --seed` |
+| Rebuild CSS/JS | `npm run build` (or keep `npm run dev` running) |
+| Print the role × permission matrix | `php artisan rbac:matrix` |
+
+## Scheduler
+
+Three tasks run automatically (`routes/console.php`):
+
+| Command | When |
+|---|---|
+| `bloodbank:expire-units` (mark expired units) | 00:10 |
+| `bloodbank:low-stock-alert` (notify admins) | 08:00 |
+| `bloodbank:appointment-reminders` (tomorrow's appointments) | 18:00 |
+
+Locally, keep `php artisan schedule:work` running in a terminal. `php artisan schedule:list` shows the next run times, and each command can be run by hand.
+
+## REST API
+
+Versioned JSON API under `/api/v1` with Sanctum bearer tokens, rate limiting and `Accept-Language` (en/ar).
+
+- Log in with `POST /api/v1/auth/login`, or create a token on **My profile → API tokens**.
+- Reference: [docs/API.md](docs/API.md). Postman collection: `docs/postman/BloodBank.postman_collection.json`.
+
+## Desktop client
+
+A Python + Tkinter app in `clients/desktop` that uses only the REST API. Donors can check eligibility and book or cancel appointments. Staff can see the stock and fulfil hospital requests.
+
+```bash
+cd clients\desktop
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+
+See [clients/desktop/README.md](clients/desktop/README.md).
+
+## MCP server (use the system from Claude)
+
+An MCP server (`laravel/mcp`) offers 12 tools, 2 resources and a prompt. Each user only sees the tools their permissions allow, and the tools act as that user. A few example questions to Claude:
+
+- "Which blood types are low?"
+- "Find 3 red cell units for an O+ patient."
+- "Fulfil request RQ-…"
+- "Book me an appointment at the next drive."
+
+- **Claude Code** (web server): `claude mcp add --transport http bloodbank-app http://bloodbank.test/mcp/bloodbank --header "Authorization: Bearer <token>"`
+- **Claude Desktop** (local server): `php artisan mcp:start bloodbank` with `BLOODBANK_MCP_TOKEN` set.
+
+Full guide, tool list and demo questions: [docs/MCP.md](docs/MCP.md).
 
 ## Telegram bot
 
@@ -22,54 +144,46 @@ The bot answers commands and also delivers the app's notifications (SPEC §12). 
 | Donors | `/eligibility`, `/appointments`, `/drives`, `/book DRIVE_ID YYYY-MM-DD HH:MM` (DRIVE_ID `0` = main centre), `/cancel ID` |
 | Staff | `/stock [A+]`, `/requests [status]`, `/expiring` |
 
-Commands check the same permissions as the website and reply in the user's language. Chats that are not linked can only use `/start`, `/help` and `/link`. Linked users also get their notifications in Telegram, including the appointment reminder that `bloodbank:appointment-reminders` sends every day at 18:00 (run `php artisan schedule:work` locally).
+Commands check the same permissions as the website and reply in the user's language. Chats that are not linked can only use `/start`, `/help` and `/link`. Linked users also get their notifications in Telegram, including the daily 18:00 appointment reminder.
 
-## About Laravel
+## Project structure
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Folder | Contents |
+|---|---|
+| `app/Services` | Business rules, shared by the web, API, MCP and Telegram |
+| `app/Http/Controllers` | Thin controllers: `Admin`, `Staff`, `Donor`, `Api/V1` |
+| `app/Http/Requests` | Validation (Form Requests) |
+| `app/Policies` | Authorization per model |
+| `app/Enums` | Status and type enums with translated labels |
+| `app/Mcp` | MCP server, tools, resources, prompt |
+| `app/Notifications` | Notifications and the Telegram channel |
+| `config/permissions.php`, `config/bloodbank.php` | Role → permission matrix, business rule numbers |
+| `lang/en`, `lang/ar` | All interface texts |
+| `clients/desktop` | Python desktop client |
+| `tests/Feature` | Feature tests (319+), including the 403 cases |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Documentation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Document | About |
+|---|---|
+| [docs/SPEC.md](docs/SPEC.md) | Full requirements |
+| [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md), [docs/PHASES.md](docs/PHASES.md) | Plan and phase prompts |
+| [docs/ERD.md](docs/ERD.md) | Database design and ER diagram |
+| [docs/RBAC.md](docs/RBAC.md) | Roles, permissions and how authorization works |
+| [docs/API.md](docs/API.md) | REST API reference |
+| [docs/MCP.md](docs/MCP.md) | MCP server for Claude |
+| [docs/A11Y_CHECKLIST.md](docs/A11Y_CHECKLIST.md) | Accessibility checklist |
+| [docs/AUTOMATION.md](docs/AUTOMATION.md) | Scheduler, CI and the Claude Code workflow |
+| [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md) | Each requirement and where it is implemented |
+| [docs/JOURNAL.md](docs/JOURNAL.md) | Development journal, one entry per phase |
+| [docs/AUTOPILOT_REPORT.md](docs/AUTOPILOT_REPORT.md) | Status, decisions to review, blocked items, human checks |
 
-## Learning Laravel
+## Continuous integration
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+`.github/workflows/ci.yml` runs on every push and pull request:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. Composer install;
+2. `npm ci` and the build;
+3. `pint --test`;
+4. `php artisan test` on SQLite in memory;
+5. the desktop client's Python tests.

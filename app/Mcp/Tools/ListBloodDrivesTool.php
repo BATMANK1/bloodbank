@@ -29,7 +29,7 @@ class ListBloodDrivesTool extends BloodBankTool
                 'starts_at' => $drive->starts_at->format('Y-m-d H:i'),
                 'ends_at' => $drive->ends_at->format('Y-m-d H:i'),
                 'status' => $drive->status->value,
-                'places_left' => max(0, $drive->capacity - $drive->booked_count),
+                'places_left' => $drive->placesLeft(),
             ])->all();
 
         $text = $rows === []

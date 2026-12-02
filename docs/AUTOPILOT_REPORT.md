@@ -20,7 +20,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 10. SOAP service and web services demo | **blocked** (soap extension not loaded) | - | - |
 | 11. Desktop client (Python) | done | `bb06f31` | 292 PHP + 6 Python |
 | 12. MCP server | done | `37d794b` | 303 |
-| 13. Telegram bot | done | see `git log` ("Phase 13: Telegram bot") | 319 |
+| 13. Telegram bot | done | `0ea9232` | 319 |
+| 14. Automation, cleanup, final docs | done | see `git log` ("Phase 14: automation, cleanup, docs"), tag `v1.0` | 320 PHP + 6 Python |
 
 ## Decisions to review
 
@@ -194,6 +195,14 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - **Profile page**: the Telegram section shows "not set up" when `TELEGRAM_BOT_TOKEN` is empty, so the demo without a bot still looks right.
 - The README got its Telegram section now; Phase 14 rewrites the rest of the (still default) README.
 
+**Phase 14**
+- **Code review**: one duplication fixed (the "places left" formula appeared in 5 files; it is now `BloodDrive::placesLeft()`). Nothing else needed changing: no debug calls or commented-out code, every route is authorized (`can:` middleware, or a policy in the controller or Form Request), and lazy loading is off in tests, so any N+1 would fail them.
+- **`rbac:matrix`** reads the database (not the config), so roles added in the UI appear too. `--lang=ar` gives Arabic descriptions.
+- **CI** runs two jobs: Laravel (PHP 8.3, Node 22, SQLite in memory, no MySQL service) and the desktop client's Python tests. `phpunit.xml` now blanks `TELEGRAM_BOT_TOKEN` and `BLOODBANK_MCP_TOKEN`, so a developer's real `.env` token can never send messages during tests. The workflow has not run on GitHub yet when this was written; check the Actions tab after the push.
+- **README** was rewritten from the Laravel default. It uses `<repository-url>` instead of the real address in the clone step.
+- **Requirements checklist** follows the SPEC sections (the SPEC was written from the brief). SOAP and the Web Services Demo page are marked ❌ (blocked), with the steps to finish them.
+- **Tag `v1.0`** was created on the Phase 14 commit even though Phase 10 is blocked, as `docs/PHASES.md` asks. After Phase 10 is done, a `v1.1` tag would mark the complete version.
+
 ## Blocked
 
 **Phase 10: SOAP service and web services demo** (run of 2026-12-02)
@@ -296,6 +305,12 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - As `tech@` (another Telegram account, or `/unlink` first): `/stock`, `/stock O-`, `/requests`, `/requests approved`, `/expiring`; check `/eligibility` is refused.
 - Confirm a donor's appointment on the website while the donor is linked: the message arrives in Telegram. Run `php artisan bloodbank:appointment-reminders` with an appointment tomorrow.
 - Check the Arabic bot texts with a native speaker, and how Telegram shows mixed Arabic/English lines (commands, dates).
+
+**Phase 14**
+- Open the repository's **Actions** tab on GitHub and check that the CI run for the Phase 14 push is green (both jobs). If the Laravel job fails only on GitHub, the log names the step.
+- Read `README.md` and follow the setup steps on a clean machine (or a fresh clone in another folder) to check nothing is missing.
+- Read `docs/RBAC.md`, `docs/AUTOMATION.md` and `docs/REQUIREMENTS_CHECKLIST.md` for the report; the checklist marks SOAP as not done.
+- Enable the `soap` extension in Laragon and run Phase 10, which is still blocked.
 
 ## How to try it
 

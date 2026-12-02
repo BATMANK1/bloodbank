@@ -278,7 +278,7 @@ class TelegramBotService
             $drive->starts_at->format('Y-m-d H:i'),
             $drive->ends_at->format('H:i'),
             $drive->status->label(),
-            __('telegram.places_left', ['count' => max(0, $drive->capacity - $drive->booked_count)]),
+            __('telegram.places_left', ['count' => $drive->placesLeft()]),
         ))->implode("\n\n");
     }
 

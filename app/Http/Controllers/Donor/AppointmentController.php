@@ -47,7 +47,7 @@ class AppointmentController extends Controller
                 'city' => $drive->city,
                 'start' => $drive->starts_at->format('Y-m-d H:i'),
                 'end' => $drive->ends_at->format('Y-m-d H:i'),
-                'left' => $drive->capacity - $drive->booked_count,
+                'left' => $drive->placesLeft(),
             ]);
         }
 

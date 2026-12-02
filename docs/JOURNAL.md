@@ -425,3 +425,36 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code wrote the bot in autopilot mode. It was not tried with a real Telegram bot (no token here), see Human checks.
+
+## 2026-12-02: Phase 14, automation, cleanup and final docs
+**Done**
+- **Code review pass** over the whole app:
+  - Searched for debug calls (`dd`, `dump`, `var_dump`, `console.log`) and commented-out code: none.
+  - Searched for role-name checks: none. `RoleRequest`'s `hasRole()` is the "don't lock yourself out" rule, not authorization.
+  - Searched for queries in views: none. The `->count()` calls in the request views are on loaded collections.
+  - Listed every route without `can:` middleware and checked each one: all are authorized in the controller or Form Request, or are public on purpose (login, locale switch, own notifications).
+  - Fat controllers: none (the largest is 163 lines and only calls services).
+  - Changed: `BloodDrive::placesLeft()` replaces the same formula in the donor booking page, the API resource, the dashboard, the MCP tool and the Telegram bot.
+- `php artisan rbac:matrix` (`app/Console/Commands/RbacMatrix.php`): the role × permission table from the database as Markdown. `docs/RBAC.md` contains the matrix and explains the four layers of authorization, the ownership rules and the other channels.
+- Seeder check against SPEC §8 on MySQL:
+  - 8 blood types, 4 technicians, 42 donors, 10 hospitals, 8 drives, 60 appointments, 50 donations, 101 units, 30 requests.
+  - donor@ is eligible (3 approved donations, 1 confirmed upcoming appointment); donor2@ is not (donated 20 days ago).
+  - 9 units expire within 7 days and 35 are expired; AB- is low.
+  - Requests in every status, 10 emergencies; donations over 13 months.
+- `.github/workflows/ci.yml`: Laravel job (PHP 8.3, composer, `npm ci`, build, `pint --test`, `php artisan test` on SQLite in memory) and a Python job for the desktop client's tests.
+- `phpunit.xml`: `TELEGRAM_BOT_TOKEN` and `BLOODBANK_MCP_TOKEN` are blank in tests.
+- `docs/AUTOMATION.md`: scheduled tasks, automatic status changes, CI, and the Claude Code workflow.
+- `README.md` rewritten: what the project is, features per role, Laragon setup, test accounts, scheduler, API, desktop app, MCP, Telegram, structure, docs.
+- `docs/REQUIREMENTS_CHECKLIST.md`: every SPEC requirement with its status and where it is implemented and tested.
+
+**Problems and solutions**
+- The route list in JSON shows `can:` as `Illuminate\Auth\Middleware\Authorize:...`, so the first filter listed every route. Matching both forms gave the real list of 13 routes to check by hand.
+- There is no separate brief file in the repository; the SPEC was written from it, so the checklist follows the SPEC sections.
+- The desktop tests need `requests`, which is only in the app's own `.venv`. CI installs it from `requirements.txt`.
+
+**Tests**
+- New: `RolesAndPermissionsTest::test_rbac_matrix_prints_the_roles_and_permissions_from_the_database` (includes a role created at runtime).
+- 320 PHP tests and 6 Python tests passing; `npm run build`, `pint` and `migrate:fresh --seed` pass.
+
+**AI use**
+- Claude Code did the review, wrote the command, the CI workflow and the documents in autopilot mode, and checked the facts in the documents against the code and the database.

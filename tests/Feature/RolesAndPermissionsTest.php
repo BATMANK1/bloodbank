@@ -61,4 +61,16 @@ class RolesAndPermissionsTest extends TestCase
             ->assertSee(__('app.nav.profile'))
             ->assertSee(__('app.dashboard.role_intro.donor'));
     }
+
+    public function test_rbac_matrix_prints_the_roles_and_permissions_from_the_database(): void
+    {
+        $this->seedRoles();
+        Role::create(['name' => 'auditor'])->givePermissionTo('reports.view');
+
+        $this->artisan('rbac:matrix')
+            ->expectsOutputToContain('| Permission | Meaning | admin | technician | donor | auditor |')
+            ->expectsOutputToContain('| `requests.approve` | '.__('permissions.descriptions.requests.approve').' | ✓ |  |  |  |')
+            ->expectsOutputToContain('| `reports.view` | '.__('permissions.descriptions.reports.view').' | ✓ | ✓ |  | ✓ |')
+            ->assertSuccessful();
+    }
 }

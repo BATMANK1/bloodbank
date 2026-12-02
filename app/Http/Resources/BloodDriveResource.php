@@ -24,7 +24,7 @@ class BloodDriveResource extends ApiResource
             'ends_at' => $this->dateTime($this->ends_at),
             'capacity' => $this->capacity,
             'booked' => $this->whenHas('booked_count'),
-            'places_left' => $this->whenHas('booked_count', fn () => max(0, $this->capacity - $this->booked_count)),
+            'places_left' => $this->whenHas('booked_count', fn () => $this->placesLeft()),
             'status' => $this->enum($this->status),
             'description' => $this->description,
         ];

@@ -67,6 +67,14 @@ class BloodDrive extends Model
     }
 
     /**
+     * Free places, never below zero. Needs withBookedCount() like isFull().
+     */
+    public function placesLeft(): int
+    {
+        return max(0, $this->capacity - $this->booked_count);
+    }
+
+    /**
      * Search by title, location or city.
      *
      * @param  Builder<BloodDrive>  $query

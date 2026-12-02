@@ -1,0 +1,82 @@
+# Continuous integration (SPEC §13): on every push and pull request,
+# install, build the front end, check the code style and run all tests.
+# Tests use SQLite in memory (phpunit.xml), so no database service is needed.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  laravel:
+    name: Laravel (PHP 8.3)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, bcmath, zip
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare the environment file
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Build the front end (Vite)
+        run: npm run build
+
+      - name: Check the code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Run the tests
+        run: php artisan test
+
+  desktop-client:
+    name: Desktop client (Python)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: clients/desktop
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run the API client tests
+        run: python -m unittest discover -s tests

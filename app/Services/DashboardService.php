@@ -188,7 +188,7 @@ class DashboardService
                 'title' => $drive->title,
                 'city' => $drive->city,
                 'starts_at' => $drive->starts_at->format('Y-m-d H:i'),
-                'places_left' => max(0, $drive->capacity - $drive->booked_count),
+                'places_left' => $drive->placesLeft(),
             ])->all(),
             'charts' => ['donations_per_year' => $this->donationsPerYearChart($donor)],
         ];
