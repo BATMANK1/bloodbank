@@ -17,6 +17,7 @@ use App\Http\Controllers\Staff\BloodTypeController;
 use App\Http\Controllers\Staff\BloodUnitController;
 use App\Http\Controllers\Staff\DonationController;
 use App\Http\Controllers\Staff\DonorController;
+use App\Http\Controllers\Staff\ReportController;
 use App\Http\Controllers\Staff\ScreeningController;
 use Illuminate\Support\Facades\Route;
 
@@ -124,6 +125,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/blood-requests/{blood_request}/fulfil', [BloodRequestController::class, 'preview'])->name('blood-requests.preview');
         Route::post('/blood-requests/{blood_request}/fulfil', [BloodRequestController::class, 'fulfil'])->name('blood-requests.fulfil');
         Route::get('/blood-requests/{blood_request}/slip', [BloodRequestController::class, 'slip'])->name('blood-requests.slip');
+    });
+
+    // Reports (CSV export also needs reports.export, checked in the controller)
+    Route::middleware('can:reports.view')->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/{table}.csv', [ReportController::class, 'export'])->name('reports.export');
     });
 
     // Own notifications (every logged-in user)

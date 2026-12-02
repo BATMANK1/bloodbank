@@ -13,10 +13,7 @@
                     <i class="bi bi-person-badge me-1" aria-hidden="true"></i>{{ __('app.signed_in_as', ['role' => $roleLabel]) }}
                 </span>
             </p>
-            <p>{{ $roleIntro }}</p>
-            <p class="text-body-secondary mb-0">
-                <i class="bi bi-cone-striped me-1" aria-hidden="true"></i>{{ __('app.dashboard.placeholder') }}
-            </p>
+            <p class="mb-0">{{ $roleIntro }}</p>
         </div>
     </div>
 @endsection

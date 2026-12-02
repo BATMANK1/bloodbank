@@ -69,12 +69,12 @@ return [
         'stock' => 'Stock summary',
         'blood_requests' => 'Hospital requests',
         'notifications' => 'Notifications',
+        'reports' => 'Reports',
     ],
 
     'dashboard' => [
         'title' => 'Dashboard',
         'welcome' => 'Welcome, :name',
-        'placeholder' => 'Your dashboard with statistics and charts is being built.',
         'role_intro' => [
             'admin' => 'As an administrator you manage users, roles, hospitals and blood drives, and see the whole blood bank.',
             'technician' => 'As a technician you handle donors, appointments, donations, screening, inventory and hospital requests.',

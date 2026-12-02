@@ -12,7 +12,7 @@
 <body class="bg-body-tertiary">
     <a href="#main-content" class="skip-link">{{ __('app.skip_to_content') }}</a>
 
-    <header>
+    <header class="d-print-none">
         <nav class="navbar navbar-expand navbar-dark navbar-bb shadow-sm" aria-label="{{ __('app.account_menu') }}">
             <div class="container-fluid">
                 <button class="btn btn-link text-white d-lg-none me-2 p-1" type="button"
@@ -70,7 +70,7 @@
     </header>
 
     <div class="d-lg-flex">
-        <div class="offcanvas-lg offcanvas-start sidebar bg-white border-end" tabindex="-1" id="sidebar" aria-labelledby="sidebar-title">
+        <div class="offcanvas-lg offcanvas-start sidebar bg-white border-end d-print-none" tabindex="-1" id="sidebar" aria-labelledby="sidebar-title">
             <div class="offcanvas-header border-bottom">
                 <h2 class="offcanvas-title h5" id="sidebar-title">{{ __('app.menu') }}</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="{{ __('app.close') }}"></button>

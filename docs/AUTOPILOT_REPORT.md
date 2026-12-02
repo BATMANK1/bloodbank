@@ -13,8 +13,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 3. Admin area | done | `08b3a7f` | 101 |
 | 4. Donors and appointments | done | `721811c` | 160 |
 | 5. Donations, screening, inventory | done | `0ba6321` | 192 |
-| 6. Blood requests and notifications | done | see `git log` ("Phase 6: blood requests and notifications") | 222 |
-| 7. Dashboards and reports | not started | - | - |
+| 6. Blood requests and notifications | done | `ad2b572` | 222 |
+| 7. Dashboards and reports | done | see `git log` ("Phase 7: dashboards and reports") | 238 |
 | 8. Arabic, RTL, accessibility | not started | - | - |
 
 ## Decisions to review
@@ -97,6 +97,27 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - Opening a notification is a small POST form (it changes "read" state), not a plain link.
 - The issue slip uses a separate print layout with a Print button. There is no PDF export (not in the spec).
 
+**Phase 7**
+- **Which dashboard** is chosen by permission, not role name: `users.manage` → admin, `donations.record` → technician, `appointments.book-own` with a donor profile → donor, otherwise a short welcome page.
+- **Caching**: the chart datasets (the GROUP BY queries) are cached for 60 seconds per language. Cards, tables and the low-stock list are not cached, so a fulfilled request or a new donation shows straight away.
+- **"Units expiring in 7 days"** uses `config('bloodbank.expiring_soon_days')` (7), the same rule as the inventory filter.
+- **Technician "requests to fulfil"** = approved, partially fulfilled, and *pending emergency* requests (they can be issued without approval).
+- **Donors by blood type** has an extra "Unknown" slice for donors not yet typed.
+- **Donor chart** covers the last 5 years and counts collected + approved donations (the same ones that count for the donation interval). The "total donations" card counts the same ones.
+- **Reports**:
+  - Donations are grouped by the donor's blood type; donors with an unknown type get their own row.
+  - Units are counted by component, each event by its own date: `collected_at`, `issued_at`, `discarded_at`, and `expires_at` for expired units.
+  - Wastage = (expired + discarded) ÷ collected in the same period.
+  - Fulfilment rate = fulfilled ÷ (all − rejected − cancelled), by urgency. Average hours only counts fully fulfilled requests.
+  - Top donors = the 10 donors with the most *approved* donations; ties are broken by volume, then donor code.
+- **Date range**: the default is the last 30 days including today. "From" after "To" is a validation error.
+- **CSV**:
+  - UTF-8 with a BOM, so Excel opens Arabic correctly in Phase 8.
+  - Numbers are not formatted; a percentage with nothing to divide by shows "—".
+  - Technicians can view reports but not export them (`reports.export` is admin-only in the matrix).
+- **Chart colours**: a fixed 9-colour categorical order from a colour-blind-checked palette. Every chart also has a legend (multi-series), an `aria-label` summary and a "View as table" toggle, so colour is never the only cue. No dark mode (the app has none).
+- **Print**: the reports page hides the navbar, sidebar, filter form and buttons when printed; each table avoids page breaks inside.
+
 ## Blocked
 
 Nothing so far.
@@ -150,11 +171,17 @@ Nothing so far.
 - Run `php artisan bloodbank:low-stock-alert` and check admin@'s notifications. `php artisan schedule:list` shows 00:10 and 08:00.
 - Screen reader: the bell reads "Notifications: 2 unread".
 
+**Phase 7**
+- Look at the three dashboards (admin@, tech@, donor@) in a browser: four charts for admin, the stock chart for tech, "My donations per year" for donor. Check legends and tooltips, and that nothing overlaps at 375px wide.
+- Click "View as table" on each chart: the same numbers appear in a table, and the button changes to "View as chart". With a keyboard, Tab to the button and press Enter.
+- Screen reader on a chart: it reads the title and a one-sentence summary.
+- Reports (admin@): change the dates, open each "Export CSV" in Excel, and use Print (print preview should show only the title, period and tables). As tech@ the export buttons are gone.
+
 ## How to try it
 
 | Feature | Account |
 |---|---|
-| Login, dashboard placeholder, profile | any of `admin@bloodbank.test`, `tech@bloodbank.test`, `donor@bloodbank.test`, `donor2@bloodbank.test` (password `password`) |
+| Login, profile | any of `admin@bloodbank.test`, `tech@bloodbank.test`, `donor@bloodbank.test`, `donor2@bloodbank.test` (password `password`) |
 | Registration | log out, then "Register" on the login page |
 | Users, Roles & permissions | `admin@bloodbank.test` |
 | Hospitals (view only), blood drives (view), blood types | `tech@bloodbank.test` |
@@ -167,3 +194,5 @@ Nothing so far.
 | Hospital requests: create, issue units, slip | `tech@bloodbank.test` |
 | Hospital requests: approve / reject | `admin@bloodbank.test` |
 | Notifications (bell in the navbar) | any account |
+| Dashboards with charts | `admin@`, `tech@`, `donor@` (each sees their own) |
+| Reports and CSV export | `admin@bloodbank.test` (view only: `tech@bloodbank.test`) |

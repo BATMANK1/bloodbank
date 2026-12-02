@@ -184,3 +184,54 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code built this phase from `docs/PHASES.md` in autopilot mode and checked fulfilment and the low-stock alert live on MySQL.
+
+## 2026-12-02: Phase 7, dashboards and reports
+**Done**
+- `DashboardService` with `admin()`, `technician()` and `donor(Donor, EligibilityService)`. Each returns plain arrays (cards, charts, tables), so the API phase can return the same data as JSON. A chart is `{type, labels, datasets, stacked, summary}`. The chart queries are cached for 60 seconds per language.
+  - **Admin**:
+    - 5 cards: donors, donations this month, available units, pending requests, units expiring in 7 days.
+    - 4 charts: stock by blood type (bar stacked by component), donations per month for 12 months (line), requests by status (doughnut), donors by blood type (pie).
+    - Tables: the latest 5 requests and low-stock alerts.
+  - **Technician**: today's appointments (with "Record donation"), donations waiting for screening, units expiring in 7 days, approved/partial/emergency requests waiting for units, and the stock chart.
+  - **Donor**: eligibility card (yes/no, reasons, next date), total donations, next appointment, upcoming blood drives, own donations per year (bar). Only the donor's own data is queried.
+- `DashboardController` picks the dashboard by permission. It only calls the service; the views only display.
+- `<x-chart>` component + `resources/js/charts.js`:
+  - The data is printed as JSON in the page.
+  - The canvas has `role="img"` with an `aria-label` summary.
+  - A "View as table" toggle (`aria-expanded`, `aria-controls`) shows the same numbers in a captioned table.
+  - Colours use a fixed colour-blind-checked order. Charts with several series have a legend, and the axes are mirrored in RTL.
+- Low-stock banner on the admin and technician dashboards (icon + text, not just colour).
+- `ReportService` with four tables for a date range:
+  - donations by blood type × donation type;
+  - units collected/issued/expired/discarded, with wastage %;
+  - request fulfilment rate and average hours, by urgency;
+  - the top 10 donors.
+
+  Every table has the same shape (`columns`, `rows`, `footer`), so the page and the CSV use identical numbers.
+- Reports page (`reports.view`):
+  - A validated date range (default: the last 30 days).
+  - A CSV per table (`reports.export`, UTF-8 with BOM).
+  - A print layout: navbar, sidebar, filters and buttons are hidden, and the period is printed.
+
+**Problems and solutions**
+- `having('approved_count', ...)` without `GROUP BY` fails on SQLite (tests). Top donors uses `whereHas` with the same conditions instead.
+- Chart labels are translated, so one cached copy per locale is stored (the cache key includes the locale).
+- A test counted donors without expecting the factories to create extra donors for the donations. It now compares with `Donor::count()`.
+- Live check on MySQL: every role got the right status codes (donor 403 on reports, technician 403 on CSV), and the units CSV totals add up (101 collected, 39.6 % wastage on the demo data).
+
+**Tests** (238 in total, 16 new, in `tests/Feature/Dashboards`)
+- `DashboardTest` (6):
+  - Guests are redirected to login.
+  - Admin: cards, four charts and tables.
+  - The stock chart is stacked by component.
+  - Technician lists: today only; pending emergency requests included, normal pending excluded.
+  - A donor sees only their own data.
+  - A chart's summary and table show the same numbers.
+- `ReportTest` (10):
+  - Each table is checked against a small known dataset with records just outside the range: donations, units + wastage, fulfilment rate + average hours, top donors (approved only).
+  - Default range of 30 days, and date validation.
+  - CSV download and content, and quoting of values with commas.
+  - Technicians get 403 on export; donors get 403 on both pages; an unknown table gives 404.
+
+**AI use**
+- Claude Code built this phase from `docs/PHASES.md` in autopilot mode and checked the pages and CSV export live on MySQL.

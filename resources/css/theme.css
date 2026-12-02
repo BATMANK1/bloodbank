@@ -129,3 +129,24 @@
         break-inside: avoid;
     }
 }
+
+/* Charts (x-chart component) */
+.chart-canvas {
+    position: relative;
+    height: 280px;
+}
+
+.chart-card .card-header {
+    min-height: 3rem;
+}
+
+.dashboard-scroll {
+    max-height: 22rem;
+    overflow-y: auto;
+}
+
+@media print {
+    .report-section {
+        break-inside: avoid;
+    }
+}

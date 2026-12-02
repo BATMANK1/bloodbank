@@ -1,0 +1,60 @@
+<?php
+
+return [
+    'view_as_table' => 'View as table',
+    'view_as_chart' => 'View as chart',
+    'category' => 'Category',
+    'see_all' => 'See all',
+    'see_stock' => 'See the stock summary',
+    'available' => 'Available',
+    'issued' => 'Issued',
+    'time' => 'Time',
+
+    'cards' => [
+        'total_donors' => 'Registered donors',
+        'donations_this_month' => 'Donations this month',
+        'available_units' => 'Available units',
+        'pending_requests' => 'Pending requests',
+        'expiring_soon' => 'Units expiring in 7 days',
+        'today_appointments' => 'Appointments today',
+        'awaiting_screening' => 'Waiting for screening',
+        'requests_to_fulfil' => 'Requests to fulfil',
+        'my_total_donations' => 'My donations',
+    ],
+
+    'charts' => [
+        'stock_title' => 'Available units by blood type',
+        'stock_summary' => ':total available units, stacked by component for each blood type.',
+        'donations' => 'Donations',
+        'donations_per_month_title' => 'Donations per month (last 12 months)',
+        'donations_per_month_summary' => ':total donations in the last 12 months, at most :max in one month.',
+        'requests' => 'Requests',
+        'requests_by_status_title' => 'Hospital requests by status',
+        'requests_by_status_summary' => ':total requests in total, split by status.',
+        'donors' => 'Donors',
+        'donors_by_type_title' => 'Donors by blood type',
+        'donors_by_type_summary' => ':total donors, split by blood type.',
+        'my_donations' => 'My donations',
+        'donations_per_year_title' => 'My donations per year',
+        'donations_per_year_summary' => ':total donations in the last five years.',
+    ],
+
+    'latest_requests' => 'Latest hospital requests',
+    'low_stock_title' => 'Low stock.',
+    'low_stock_text' => '{1} 1 blood type and component has fewer than :threshold available units.|[2,*] :count blood type and component pairs have fewer than :threshold available units.',
+    'low_stock_alerts' => 'Low-stock alerts',
+    'no_low_stock' => 'No blood type is low on stock.',
+
+    'today_appointments' => 'Today\'s appointments',
+    'no_appointments_today' => 'No appointments today.',
+    'requests_to_fulfil' => 'Approved and emergency requests waiting for units',
+    'no_requests_to_fulfil' => 'No requests are waiting for units.',
+    'expiring_units' => 'Units expiring in the next 7 days',
+    'no_expiring_units' => 'No units expire in the next 7 days.',
+
+    'next_appointment' => 'Next appointment',
+    'no_next_appointment' => 'You have no upcoming appointment.',
+    'upcoming_drives' => 'Upcoming blood drives',
+    'no_upcoming_drives' => 'No blood drives are planned at the moment.',
+    'places_left' => '{0} full|{1} 1 place left|[2,*] :count places left',
+];

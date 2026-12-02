@@ -3,3 +3,4 @@ import Chart from 'chart.js/auto';
 
 window.bootstrap = bootstrap;
 window.Chart = Chart;
+import './charts';
