@@ -1,6 +1,6 @@
 # Blood Bank System — Project Specification
 
-CS383 Enterprise Web Application Development, Project 1 (pair project).
+CS383 Enterprise Web Application Development, Project 1 (individual project).
 Domain: **Blood Bank System**. Roles: **Admin, Technician, Donor**.
 
 This file says *what* to build. `CLAUDE.md` says *how* (stack and code rules).
@@ -271,7 +271,7 @@ PHP's built-in `SoapServer` (ext-soap, enable it in Laragon: Menu → PHP → Ex
   - Pick an operation, fill parameters and send it (server-side, over real HTTP to `APP_URL`).
   - Show the raw request (method, URL, headers, body or SOAP envelope), the raw response (status, headers, pretty-printed JSON or XML) and the time taken.
   - A small table compares REST and SOAP (contract, format, transport, error model, tooling).
-  - This page is what we present for the "SOAP and RESTful" rubric item.
+  - This page is what I present for the "SOAP and RESTful" rubric item.
 
 ---
 
