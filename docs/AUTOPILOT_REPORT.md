@@ -1,6 +1,6 @@
 # Autopilot report
 
-Run started 2026-12-02 for phases 1 to 4 of `docs/PHASES.md`.
+Runs on 2026-12-02: phases 1 to 4, then 5 to 8, then 9 to 14 of `docs/PHASES.md`.
 
 Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database `bloodbank` as root) all OK. Extensions `intl` and `pdo_mysql` are loaded. **`soap` is NOT loaded** (only needed in Phase 10: Laragon → Menu → PHP → Extensions → soap).
 
@@ -16,6 +16,7 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 6. Blood requests and notifications | done | `ad2b572` | 222 |
 | 7. Dashboards and reports | done | `bf1342f` | 238 |
 | 8. Arabic, RTL, accessibility | done | `cfd4872` | 253 |
+| 9. REST API | done | see `git log` ("Phase 9: REST API") | 292 |
 
 ## Decisions to review
 
@@ -138,6 +139,22 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - **On phones** only the logo icon is shown in the navbar (the app name stays for screen readers), so the four menus fit at 375px.
 - **Static accessibility tests** (`AccessibilityTest`) scan all Blade files: a caption on every table, `scope` on every `th`, a `<label for>` for every field, `aria-hidden` on every icon, alt text on images. A test also scans for hard-coded English.
 
+**Phase 9**
+- **One extra endpoint**: `GET /api/v1/hospitals` (`hospitals.view`) is not in the SPEC §6 table. Without it an API client can't find the `hospital_id` for a new request.
+- **Filters by code**: `blood_type` filters take the code (`A+`, URL-encoded `A%2B`), not the database id. `eligible` takes `1/0/true/false`.
+- **Status changes**: `PATCH /appointments/{id}/status` takes `confirmed`, `cancelled` or `no_show` (the stored values), not "confirm / cancel".
+- **Business rules come back as 422** with the rule's message under a field (`scheduled_at`, `appointment`, `request`, `donation`). A refused donation (low hemoglobin) is 422 with the reasons under `donor` and `"deferred": true/false`.
+- **Approving a request that is not pending is 403**, not 422, because the existing `BloodRequestPolicy::approve` checks the status (same as the web).
+- **Donor data**: `/me/...` never takes a donor id. Donors see their donations without vitals or lab results, with the same short status text as the web ("Please contact the blood bank" for rejected).
+- **Sensitive fields**: no password, remember token or Telegram chat id. Staff do see the donor's national id (as on the web donor page). Blood units never show donor details.
+- **Language**: only the `Accept-Language` header counts in the API; the user's saved language is not used, so the same token gives English or Arabic per request.
+- **Rate limits**: 60/min per token (by IP for requests without a token); login 5/min per e-mail + IP.
+- **Deactivated users**: their tokens are refused everywhere through `Sanctum::authenticateAccessTokensUsing` (deactivating already deletes tokens; this also covers a user set inactive directly in the database).
+- **`BloodRequestService::fulfil()` now returns the issued units** (a collection) instead of a count, so the API, MCP and the desktop app can show the unit numbers. The web controller counts them.
+- **Dashboard choice moved into `DashboardService::forUser()`**, used by both the web dashboard and `GET /api/v1/dashboard`.
+- **API tokens page**: a token's plain text is shown once (flashed into the session after creating it). A user can only revoke their own tokens (someone else's id gives 404). Tokens never expire (`sanctum.expiration` is null).
+- Times in API responses are in the app timezone (`UTC`, the Laravel default), e.g. `2026-12-02T09:30:00+00:00`.
+
 ## Blocked
 
 Nothing so far.
@@ -204,6 +221,13 @@ Nothing so far.
 - Phone (or browser dev tools at 375px): open the ☰ menu, a table that scrolls sideways, a form, and a confirm dialog.
 - NVDA (Windows): the language options are read in their own language, and the charts read their summary. See `docs/A11Y_CHECKLIST.md` → "Still to check by a person".
 
+**Phase 9**
+- Import `docs/postman/BloodBank.postman_collection.json` into Postman, run "Auth / Login" (the token is saved automatically) and try the other requests. Change the login e-mail to try each role; a donor gets 403 on the staff folders.
+- Set the collection variable `locale` to `ar` and check that messages and enum labels come back in Arabic.
+- Send "Login" 6 times within a minute with a wrong password: the 6th answer is 429.
+- Profile page → "API tokens": create a token, copy it (it is only shown once), use it in Postman, then revoke it and check Postman gets 401.
+- Read `docs/API.md` and check the examples match what you see.
+
 ## How to try it
 
 | Feature | Account |
@@ -224,3 +248,5 @@ Nothing so far.
 | Dashboards with charts | `admin@`, `tech@`, `donor@` (each sees their own) |
 | Reports and CSV export | `admin@bloodbank.test` (view only: `tech@bloodbank.test`) |
 | Arabic / RTL, accessibility menu | any page, including the login page (navbar: "Language" and "Accessibility") |
+| REST API (Postman, curl) | log in through `POST /api/v1/auth/login` with any test account; staff endpoints: `tech@` / `admin@`, `/me` endpoints: `donor@` / `donor2@` |
+| API tokens page | any account → My profile → "API tokens" |

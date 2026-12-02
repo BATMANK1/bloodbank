@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\BloodDriveController;
 use App\Http\Controllers\Admin\HospitalController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Donor\AppointmentController as MyAppointmentController;
 use App\Http\Controllers\Donor\DonationController as MyDonationController;
@@ -42,6 +43,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->middleware('can:profile.manage-own')
         ->name('profile.edit');
+
+    // Own API tokens (desktop app, SOAP, MCP), on the profile page
+    Route::middleware('can:profile.manage-own')->group(function () {
+        Route::post('/profile/tokens', [ApiTokenController::class, 'store'])->name('api-tokens.store');
+        Route::delete('/profile/tokens/{tokenId}', [ApiTokenController::class, 'destroy'])
+            ->whereNumber('tokenId')
+            ->name('api-tokens.destroy');
+    });
 
     // Admin: users
     Route::middleware('can:users.manage')->group(function () {

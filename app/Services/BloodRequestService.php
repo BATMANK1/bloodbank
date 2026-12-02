@@ -131,13 +131,13 @@ class BloodRequestService
      * exact type first, then earliest expiry. Runs in a transaction and locks
      * the request and the chosen units, so two people can't issue the same unit.
      *
-     * @return int Number of units issued now.
+     * @return Collection<int, BloodUnit> The units issued now (with their blood type).
      *
      * @throws ValidationException when the request can't be fulfilled or no unit matches.
      */
-    public function fulfil(BloodRequest $request, User $by): int
+    public function fulfil(BloodRequest $request, User $by): Collection
     {
-        return DB::transaction(function () use ($request, $by): int {
+        return DB::transaction(function () use ($request, $by): Collection {
             $request = BloodRequest::whereKey($request->id)->lockForUpdate()->firstOrFail();
 
             if (! $this->canBeFulfilled($request)) {
@@ -173,7 +173,7 @@ class BloodRequestService
             $request->fulfilled_at = $complete ? now() : null;
             $request->save();
 
-            return $units->count();
+            return BloodUnit::with('bloodType')->whereKey($units->modelKeys())->orderBy('unit_number')->get();
         });
     }
 

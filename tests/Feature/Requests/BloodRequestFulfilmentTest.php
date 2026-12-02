@@ -65,7 +65,7 @@ class BloodRequestFulfilmentTest extends TestCase
             $this->service->preview($request)->pluck('id')->all(),
         );
 
-        $this->assertSame(3, $this->service->fulfil($request, $this->technician));
+        $this->assertCount(3, $this->service->fulfil($request, $this->technician));
 
         $request->refresh();
         $this->assertSame(BloodRequestStatus::Fulfilled, $request->status);
@@ -109,7 +109,7 @@ class BloodRequestFulfilmentTest extends TestCase
 
         $request = $this->request('A+', 2, component: BloodComponent::Plasma);
 
-        $this->assertSame(1, $this->service->fulfil($request, $this->technician));
+        $this->assertCount(1, $this->service->fulfil($request, $this->technician));
         $this->assertSame($request->id, $abPlasma->fresh()->blood_request_id);
         $this->assertNull($oPlasma->fresh()->blood_request_id);
     }
@@ -119,7 +119,7 @@ class BloodRequestFulfilmentTest extends TestCase
         $this->unit('O+', 5);
         $request = $this->request('O+', 3);
 
-        $this->assertSame(1, $this->service->fulfil($request, $this->technician));
+        $this->assertCount(1, $this->service->fulfil($request, $this->technician));
         $request->refresh();
         $this->assertSame(BloodRequestStatus::PartiallyFulfilled, $request->status);
         $this->assertNull($request->fulfilled_at);
@@ -128,7 +128,7 @@ class BloodRequestFulfilmentTest extends TestCase
         $this->unit('O-', 6);
         $this->unit('O-', 7);
 
-        $this->assertSame(2, $this->service->fulfil($request, $this->technician));
+        $this->assertCount(2, $this->service->fulfil($request, $this->technician));
         $this->assertSame(BloodRequestStatus::Fulfilled, $request->fresh()->status);
         $this->assertSame(3, $request->bloodUnits()->count());
         $this->assertSame(1, BloodUnit::where('status', BloodUnitStatus::Available)->count());

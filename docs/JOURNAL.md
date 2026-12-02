@@ -281,3 +281,49 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code built this phase from `docs/PHASES.md` in autopilot mode, wrote the Arabic translations, and checked RTL and the 375px layout with headless-Chrome screenshots. A native speaker should still proofread the Arabic (see Human checks).
+
+## 2026-12-02: Phase 9, REST API
+**Done**
+- **Routes** (`routes/api.php`): everything from the SPEC §6 table under `/api/v1`, plus `GET /hospitals`.
+  - Each route has the same `can:` permission as the web.
+  - Controllers in `app/Http/Controllers/Api/V1` reuse the web Form Requests (`DonorRequest`, `RecordDonationRequest`, `ScreeningRequest`, `BloodRequestRequest`, `RejectRequestRequest`, `BookAppointmentRequest`), the Policies and the services.
+  - New small requests only for API input: `LoginRequest`, `UpdateAppointmentStatusRequest` and the list filters (`ListDonorsRequest`, `ListAppointmentsRequest`, `ListBloodUnitsRequest`).
+- **API Resources** (`app/Http/Resources`): one per model.
+  - A base `ApiResource` sends enums as `{value, label}` (label translated) and dates as ISO 8601.
+  - `DonationResource` shows vitals, screening and units only to users with `donations.view-all`.
+- **Auth**:
+  - `ApiTokenService` does the login (wrong password or inactive user → 422) and turns a plain token into a user. SOAP and MCP will use that later.
+  - Login, logout (revokes the current token) and `/auth/me` with roles, permissions and the donor profile.
+  - Tokens of deactivated users are refused by Sanctum.
+- **Errors**: in `bootstrap/app.php`, every `api/*` error is `{message, errors}` with 401, 403, 404, 405, 422 or 429 and a translated message.
+- **Language**: `SetApiLocale` middleware reads `Accept-Language`, so `ar` gives Arabic messages, validation errors and enum labels. The JSON lang files gained the "(and N more errors)" texts.
+- **Rate limits** in `AppServiceProvider`: `api` 60/min per token, `api-login` 5/min per e-mail + IP.
+- **API tokens on the profile page**: create a named token (shown once), see the last-used time, revoke with a confirm dialog.
+- **Small refactors so a rule lives in one place**:
+  - `DashboardService::forUser()` picks the dashboard by permission for both web and API.
+  - `BloodRequestService::fulfil()` returns the issued units, so the API can return their numbers.
+- **Docs**:
+  - `docs/API.md`: auth flow, error table and every endpoint with permission, parameters, a curl example and a response. The samples come from the seeded data.
+  - `docs/postman/BloodBank.postman_collection.json`: `base_url`, `token` and `locale` variables; the Login test script saves the token.
+
+**Problems and solutions**
+- `fulfil()` returned only a count, but SPEC says the fulfil endpoint "returns the issued units". It now returns the units. The web controller and the fulfilment tests count them.
+- The "which dashboard?" rule was in the web controller. The API needs the same choice, so it moved into `DashboardService`.
+- Shell heredocs with apostrophes break in this Windows shell, so the PHP files were written with the editor tool and a Python script wrote the JSON files. Pint fixed the Windows line endings that Python had written.
+- Approving an already rejected request gave 403, not the 422 the test expected: the policy checks the status. The test now expects 403, matching the web.
+
+**Tests** (292 in total, 39 new)
+- `Api/AuthApiTest` (9):
+  - login, wrong password and inactive users, `/me` without secrets, logout revoking only the current token;
+  - the JSON error shape for 401/403/404/422, an inactive user's token, Arabic messages and labels;
+  - login limit (429 after 5) and the 60/min limit.
+- `Api/MyAccountApiTest` (7): eligibility, a recent donation blocking with the right date, staff 403, own donations only and without lab data, book/list/cancel, 422s, can't cancel another donor's appointment.
+- `Api/DonorApiTest` (4): filters, register and update, eligibility in the detail, 401/403.
+- `Api/StaffWorkflowApiTest` (7): appointments filter and confirm, a service rule as 422, donor 403s, record + screening creating 3 units, a refused donation, stock summary and unit filters, vitals for staff.
+- `Api/BloodRequestApiTest` (8):
+  - create/list/show, approve/reject permissions, fulfil returning the units and 422 when none are left, donor 403s;
+  - blood type compatibility, upcoming drives, hospitals, the dashboard type per role.
+- `ApiTokenPageTest` (4): create (shown once, then works on the API), name required, revoke own but not others' (404), guests redirected.
+
+**AI use**
+- Claude Code built this phase from `docs/PHASES.md` in autopilot mode. The API was also tried live on http://bloodbank.test with curl after `migrate:fresh --seed`, in English and Arabic.

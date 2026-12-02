@@ -125,7 +125,7 @@ class BloodRequestController extends Controller
         $this->authorize('fulfil', $bloodRequest);
 
         try {
-            $issued = $requests->fulfil($bloodRequest, $request->user());
+            $issued = $requests->fulfil($bloodRequest, $request->user())->count();
         } catch (ValidationException $exception) {
             return redirect()->route('blood-requests.show', $bloodRequest)->with('error', $exception->getMessage());
         }

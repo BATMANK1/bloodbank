@@ -1,0 +1,962 @@
+{
+  "info": {
+    "name": "Blood Bank API v1",
+    "description": "REST API of the Blood Bank System (docs/API.md). Run \"Auth / Login\" first: its test script saves the token into the collection variable \"token\". Change the e-mail in the Login body to switch role (admin@, tech@, donor@ or donor2@bloodbank.test, password \"password\"). Set \"locale\" to \"ar\" for Arabic messages.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://bloodbank.test/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "locale",
+      "value": "en"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Public. Returns a token, the user, roles and permissions. The test script stores the token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tech@bloodbank.test\",\n  \"password\": \"password\",\n  \"device_name\": \"Postman\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeded', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "if (body.token) {",
+                  "    pm.collectionVariables.set('token', body.token);",
+                  "    console.log('Token saved for ' + body.user.email);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Revokes the current token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reference data",
+      "item": [
+        {
+          "name": "Blood types (with compatibility)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-types",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-types"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upcoming blood drives",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-drives",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-drives"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hospitals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/hospitals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "hospitals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donor (me)",
+      "description": "Log in as donor@ or donor2@bloodbank.test first.",
+      "item": [
+        {
+          "name": "My eligibility",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/eligibility",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "eligibility"
+              ]
+            }
+          }
+        },
+        {
+          "name": "My donations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/donations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "donations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "My appointments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "appointments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Book an appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/appointments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "appointments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduled_at\": \"2027-03-01 10:00\",\n  \"blood_drive_id\": null,\n  \"notes\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel my appointment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me/appointments/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me",
+                "appointments",
+                "1"
+              ]
+            },
+            "description": "Replace 1 with the id of your own appointment."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donors (staff)",
+      "item": [
+        {
+          "name": "List donors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donors?blood_type=O%2B&city=Yanbu&eligible=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donors"
+              ],
+              "query": [
+                {
+                  "key": "blood_type",
+                  "value": "O%2B"
+                },
+                {
+                  "key": "city",
+                  "value": "Yanbu"
+                },
+                {
+                  "key": "eligible",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register a walk-in donor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donors",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donors"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Walk In\",\n  \"email\": \"walkin@example.com\",\n  \"phone\": \"0551234567\",\n  \"national_id\": \"1098765432\",\n  \"gender\": \"female\",\n  \"date_of_birth\": \"1995-05-05\",\n  \"weight_kg\": 60,\n  \"city\": \"Yanbu\",\n  \"address\": null\n}"
+            }
+          }
+        },
+        {
+          "name": "Show donor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donors/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donors",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update donor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donors/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donors",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ahmed Alharbi\",\n  \"email\": \"donor@bloodbank.test\",\n  \"phone\": \"0500000003\",\n  \"national_id\": \"1000000001\",\n  \"gender\": \"male\",\n  \"date_of_birth\": \"1990-05-14\",\n  \"weight_kg\": 78,\n  \"city\": \"Yanbu\",\n  \"address\": \"Al Nakheel district\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments (staff)",
+      "item": [
+        {
+          "name": "List appointments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/appointments?status=pending",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "appointments"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Change status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/appointments/1/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "appointments",
+                "1",
+                "status"
+              ]
+            },
+            "description": "status: confirmed, cancelled or no_show",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donations (staff)",
+      "item": [
+        {
+          "name": "List donations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donations?status=collected",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donations"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "collected"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Record a donation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donor_id\": 5,\n  \"donation_type\": \"whole_blood\",\n  \"hemoglobin\": 14.2,\n  \"systolic\": 120,\n  \"diastolic\": 80,\n  \"pulse\": 72,\n  \"temperature\": 36.8,\n  \"weight_kg\": 70\n}"
+            }
+          }
+        },
+        {
+          "name": "Enter screening results",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donations/1/screening",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donations",
+                "1",
+                "screening"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"blood_type_id\": 1,\n  \"hiv\": false,\n  \"hbv\": false,\n  \"hcv\": false,\n  \"syphilis\": false,\n  \"malaria\": false,\n  \"separate\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory (staff)",
+      "item": [
+        {
+          "name": "Stock summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inventory/summary",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inventory",
+                "summary"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Blood units",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-units?status=available&expiring_within=7",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-units"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "available"
+                },
+                {
+                  "key": "expiring_within",
+                  "value": "7"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blood requests (staff)",
+      "item": [
+        {
+          "name": "List requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-requests?status=approved",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-requests"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "approved"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-requests",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hospital_id\": 1,\n  \"blood_type_id\": 7,\n  \"component\": \"red_cells\",\n  \"units_requested\": 2,\n  \"urgency\": \"emergency\",\n  \"needed_by\": \"2027-01-01\",\n  \"patient_reference\": \"PT-1001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Show request",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-requests/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-requests",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-requests/1/approve",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-requests",
+                "1",
+                "approve"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-requests/1/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-requests",
+                "1",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejection_reason\": \"Duplicate request\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Fulfil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{locale}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/blood-requests/1/fulfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "blood-requests",
+                "1",
+                "fulfil"
+              ]
+            },
+            "description": "Returns the issued units."
+          }
+        }
+      ]
+    }
+  ]
+}

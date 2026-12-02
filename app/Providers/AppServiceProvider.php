@@ -3,11 +3,17 @@
 namespace App\Providers;
 
 use App\Policies\RolePolicy;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,5 +35,25 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.app', 'notifications.index'], function ($view): void {
             $view->with('unreadNotificationsCount', auth()->user()?->unreadNotifications()->count() ?? 0);
         });
+
+        // A token of a deactivated user is refused everywhere tokens are used (API, MCP).
+        Sanctum::authenticateAccessTokensUsing(
+            fn (PersonalAccessToken $token, bool $isValid): bool => $isValid && (bool) $token->tokenable?->is_active,
+        );
+
+        $this->configureRateLimits();
+    }
+
+    /**
+     * SPEC §6: 60 API requests per minute per token, 5 login attempts per
+     * minute per e-mail address and IP.
+     */
+    private function configureRateLimits(): void
+    {
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)
+            ->by($request->user()?->currentAccessToken()?->getKey() ?? $request->ip()));
+
+        RateLimiter::for('api-login', fn (Request $request) => Limit::perMinute(5)
+            ->by(Str::lower((string) $request->input('email')).'|'.$request->ip()));
     }
 }

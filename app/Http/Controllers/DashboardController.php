@@ -27,17 +27,10 @@ class DashboardController extends Controller
             'roleLabel' => RoleService::label($role),
         ];
 
-        if ($user->can('users.manage')) {
-            return view('dashboard.admin', [...$common, 'data' => $dashboards->admin()]);
-        }
+        $dashboard = $dashboards->forUser($user, $eligibility);
 
-        if ($user->can('donations.record')) {
-            return view('dashboard.technician', [...$common, 'data' => $dashboards->technician()]);
-        }
-
-        $donor = $user->can('appointments.book-own') ? $user->donor()->first() : null;
-        if ($donor !== null) {
-            return view('dashboard.donor', [...$common, 'data' => $dashboards->donor($donor, $eligibility)]);
+        if ($dashboard['type'] !== 'basic') {
+            return view('dashboard.'.$dashboard['type'], [...$common, 'data' => $dashboard['data']]);
         }
 
         return view('dashboard.basic', [

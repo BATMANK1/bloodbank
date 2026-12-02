@@ -15,14 +15,15 @@ use App\Models\BloodType;
 use App\Models\BloodUnit;
 use App\Models\Donation;
 use App\Models\Donor;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * All numbers for the dashboards (SPEC §10). Every method returns plain
- * arrays, so the web views and the future GET /api/dashboard can use the
- * same data. The heavy aggregate queries are cached for 60 seconds.
+ * arrays, so the web views and GET /api/v1/dashboard use the same data.
+ * The heavy aggregate queries are cached for 60 seconds.
  *
  * A chart is an array: type, labels, datasets (label + data), stacked and
  * a one-sentence summary used as the chart's aria-label.
@@ -32,6 +33,31 @@ class DashboardService
     private const CACHE_SECONDS = 60;
 
     public function __construct(private InventoryService $inventory) {}
+
+    /**
+     * Choose the dashboard by permission, never by role name: users.manage →
+     * admin, donations.record → technician, appointments.book-own with a
+     * donor profile → donor, anything else → basic (no data).
+     *
+     * @return array{type: 'admin'|'technician'|'donor'|'basic', data: array<string, mixed>|null}
+     */
+    public function forUser(User $user, EligibilityService $eligibility): array
+    {
+        if ($user->can('users.manage')) {
+            return ['type' => 'admin', 'data' => $this->admin()];
+        }
+
+        if ($user->can('donations.record')) {
+            return ['type' => 'technician', 'data' => $this->technician()];
+        }
+
+        $donor = $user->can('appointments.book-own') ? $user->donor()->first() : null;
+        if ($donor !== null) {
+            return ['type' => 'donor', 'data' => $this->donor($donor, $eligibility)];
+        }
+
+        return ['type' => 'basic', 'data' => null];
+    }
 
     /**
      * Admin: five cards, four charts, latest requests and low-stock alerts.
