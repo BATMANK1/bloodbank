@@ -48,7 +48,7 @@
     </ul>
 @endcanany
 
-@canany(['drives.view', 'hospitals.view', 'inventory.view', 'reports.view'])
+@canany(['drives.view', 'hospitals.view', 'inventory.view', 'reports.view', 'webservices.demo'])
     <h3 class="h6 text-uppercase text-body-secondary small mt-3 mb-2 px-2">{{ __('app.nav.blood_bank') }}</h3>
     <ul class="nav nav-pills flex-column gap-1">
         @can('drives.view')
@@ -62,6 +62,9 @@
         @endcan
         @can('reports.view')
             <x-nav-link route="reports.index" icon="bar-chart-line" :label="__('app.nav.reports')" />
+        @endcan
+        @can('webservices.demo')
+            <x-nav-link route="webservices.demo" icon="arrow-left-right" :label="__('app.nav.webservices')" />
         @endcan
     </ul>
 @endcanany

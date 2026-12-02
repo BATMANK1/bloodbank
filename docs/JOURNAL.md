@@ -458,3 +458,35 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code did the review, wrote the command, the CI workflow and the documents in autopilot mode, and checked the facts in the documents against the code and the database.
+
+## 2026-12-02: Phase 10, SOAP service and web services demo
+Done after Phase 14: the phase was blocked until PHP's `soap` extension was enabled in Laragon.
+
+**Done**
+- `resources/soap/bloodbank.wsdl`: hand-written SOAP 1.1 document/literal WSDL (namespace `urn:bloodbank`) with the enum types, the `AuthHeader` header, the request/response elements of the four operations, a binding that puts the AuthHeader on every input, and the service address as a placeholder. `App\Soap\Wsdl` fills in `APP_URL/soap/bloodbank` and keeps a rendered copy for SoapServer and SoapClient.
+- `GET /soap/bloodbank?wsdl` and `POST /soap/bloodbank` (`SoapController`): runs PHP's `SoapServer` with `App\Soap\BloodBankSoapHandler` and returns faults with HTTP 500. The route is outside the login group, excluded from CSRF, uses `Accept-Language` (`SetApiLocale`) and `throttle:api`.
+- `BloodBankSoapHandler`: `AuthHeader()` resolves the Sanctum token with `ApiTokenService::userForToken()`. `GetBloodStock`, `CheckDonorEligibility`, `GetRequestStatus` and `CreateBloodRequest` check the policy, call `InventoryService`, `EligibilityService` and `BloodRequestService` (create reuses `BloodRequestRequest`'s rules), and throw SoapFaults `Client.Authentication`, `Client.Forbidden`, `Client.NotFound`, `Client.Validation` or `Server`.
+- `InventoryService::stockWithExpiry()`: available units and units expiring within 7 days per blood type × component.
+- `App\Soap\BloodBankSoapClient`: SoapClient with trace on, the AuthHeader and Accept-Language.
+- `php artisan soap:demo`: calls all four operations as `tech@bloodbank.test` and prints the request and response envelopes, then one call without a token to show a fault.
+- Web Services Demo page (`/webservices-demo`, `webservices.demo`, sidebar *Blood bank*): one tab per operation, REST and SOAP panels side by side, each sends a real HTTP call to `APP_URL` with a temporary token (deleted afterwards, masked when shown) and shows the raw request, raw response (pretty-printed, syntax-highlighted), status and time. "Send without a token" shows 401 vs `Client.Authentication`. A REST vs SOAP comparison table (contract, format, transport, authentication, errors, tooling, typical use). Works without JavaScript; `resources/js/code-highlight.js` only colours the code. English and Arabic (`lang/*/webservices.php`).
+- Docs: SOAP section in `docs/API.md` (WSDL URL, fault codes, one sample envelope per operation, "SOAP in simple words"), README, requirements checklist, autopilot report.
+
+**Problems and solutions**
+- A first experiment showed how PHP's SoapServer works in document/literal style: the handler method gets one object with the request element's children and returns an array shaped like the response element; a method named `AuthHeader` is called automatically for the header.
+- The same experiment showed that a fault code like `Client.NotFound` is sent without a namespace, while SOAP 1.1 expects a qualified name. Passing `[envelope namespace, code]` to `SoapFault` gives `SOAP-ENV:Client.NotFound`.
+- A normal PHP exception thrown inside a handler escapes `SoapServer::handle()` instead of becoming a fault. The handler's `run()` now converts every exception (authorization, validation, anything else) into a SoapFault, and logs unexpected ones.
+- `SoapClient::__setLocation()` without an argument *clears* the address instead of returning it; the demo service takes the address from `Wsdl::address()`.
+- The command line PHP had `soap`, but the first `soap:demo` run against Apache failed with `Class "SoapServer" not found` in the log: Apache had been running since before the extension was enabled and only reads `php.ini` at start. Both use the same `php.ini`; restarting Apache in Laragon fixed it.
+- The project's own localization tests caught two things: the Arabic panel titles were identical to the English ones, and an endpoint string was hard-coded in the view. The titles are translated now, and the controller builds the endpoint lines.
+- The demo page's tests can't call Apache. A test-only `InProcessSoapClient` overrides `__doRequest()` to hand the envelope to SoapServer in the same process, so the real client, WSDL, handler and services still run. REST calls use `Http::fake()`.
+
+**Tests**
+- `tests/Feature/Soap/SoapWsdlTest.php` (3): the file parses, the served WSDL has the APP_URL address, the four operations and the AuthHeader, and PHP's SoapClient reads it.
+- `tests/Feature/Soap/SoapServiceTest.php` (9): real envelopes posted to the endpoint; each operation, missing/bad/inactive token, a donor gets `Client.Forbidden` everywhere, unknown codes, validation with the web form's rules, Arabic faults.
+- `tests/Feature/Soap/WebServicesDemoTest.php` (7): admin and technician see the page; donor 403 and guest redirect; REST call with a temporary, masked and deleted token; REST without a token; SOAP call with envelopes; SOAP fault without a token; unknown operation or panel refused.
+- `tests/Feature/Soap/SoapDemoCommandTest.php` (2): all operations and the fault are printed; missing demo user.
+- 341 PHP tests passing; `npm run build`, `pint` and `migrate:fresh --seed` pass.
+
+**AI use**
+- Claude Code wrote the plan (approved before building), checked PHP's SoapServer behaviour with a small experiment before writing the handler, and wrote the code, tests and documents.

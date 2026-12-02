@@ -1,0 +1,113 @@
+<?php
+
+return [
+    'title' => 'عرض خدمات الويب',
+    'intro' => 'اطرح السؤال نفسه عبر واجهة REST وعبر خدمة SOAP. كل ضغطة "إرسال" تُجري اتصال HTTP حقيقيًا من الخادم إلى هذا التطبيق، باستخدام رمز مؤقت من حسابك (يُحذف فور انتهاء الاتصال)، وتعرض بالضبط ما أُرسل وما استُقبل.',
+    'open_wsdl' => 'فتح ملف WSDL',
+    'opens_new_tab' => 'يفتح في علامة تبويب جديدة',
+    'operation' => 'العملية',
+    'operations' => [
+        'stock' => 'مخزون الدم',
+        'eligibility' => 'أهلية المتبرع',
+        'request' => 'حالة الطلب',
+        'create' => 'إنشاء طلب',
+    ],
+    'panels' => [
+        'rest' => [
+            'title' => 'واجهة REST (JSON)',
+            'endpoint' => 'نقطة الوصول',
+            'send' => 'إرسال طلب REST',
+            'without_token_help' => 'يحذف ترويسة "Authorization: Bearer": تجيب الواجهة بالرمز 401.',
+        ],
+        'soap' => [
+            'title' => 'خدمة SOAP (XML)',
+            'endpoint' => 'العملية',
+            'send' => 'إرسال طلب SOAP',
+            'without_token_help' => 'يحذف ترويسة SOAP المسماة AuthHeader: تجيب الخدمة بـ SoapFault (Client.Authentication).',
+        ],
+    ],
+    'no_parameters' => 'لا توجد معاملات لهذه العملية.',
+    'all' => 'الكل',
+    'without_token' => 'الإرسال بدون رمز',
+    'help' => [
+        'in_url' => 'تضع REST رقم السجل في الرابط.',
+        'json_body' => 'يُرسل كمحتوى JSON، بأرقام قاعدة البيانات.',
+        'in_body' => 'تضع SOAP كل القيم داخل غلاف XML، باستخدام الرموز.',
+    ],
+    'fields' => [
+        'donor_id' => 'رقم المتبرع',
+        'request_id' => 'رقم الطلب',
+        'hospital_id' => 'رقم المستشفى',
+        'blood_type_id' => 'فصيلة الدم',
+        'component' => 'المكوّن',
+        'units_requested' => 'الوحدات',
+        'urgency' => 'الأولوية',
+        'needed_by' => 'مطلوب قبل',
+        'bloodType' => 'فصيلة الدم',
+        'donorCode' => 'رمز المتبرع',
+        'requestCode' => 'رمز الطلب',
+        'hospitalCode' => 'رمز المستشفى',
+        'units' => 'الوحدات',
+        'neededBy' => 'مطلوب قبل',
+    ],
+    'result' => [
+        'title' => 'آخر اتصال',
+        'none' => 'لم يُرسل شيء بعد لهذه العملية.',
+        'status' => 'الحالة',
+        'time' => 'الوقت: :ms ملي ثانية',
+        'no_response' => 'لا يوجد رد من الخادم: :message',
+        'request' => 'الطلب الخام',
+        'response' => 'الرد الخام',
+        'headers' => 'الترويسات',
+        'body' => 'المحتوى',
+    ],
+    'comparison' => [
+        'title' => 'مقارنة بين REST و SOAP',
+        'aspect' => 'الجانب',
+        'rows' => [
+            [
+                'aspect' => 'العقد',
+                'rest' => 'لا يوجد عقد مدمج. موصوفة في docs/API.md ومجموعة Postman (و OpenAPI اختياري).',
+                'soap' => 'ملف WSDL: عقد مقروء آليًا يسرد كل عملية وكل نوع والعنوان.',
+            ],
+            [
+                'aspect' => 'صيغة الرسالة',
+                'rest' => 'JSON (خفيفة وسهلة القراءة).',
+                'soap' => 'XML داخل غلاف SOAP (ترويسة + محتوى).',
+            ],
+            [
+                'aspect' => 'النقل والعنونة',
+                'rest' => 'HTTP: الطريقة (GET و POST و PUT و DELETE) ورابط لكل مورد يحددان المطلوب.',
+                'soap' => 'غالبًا HTTP POST إلى رابط واحد؛ واسم العملية داخل الغلاف.',
+            ],
+            [
+                'aspect' => 'المصادقة هنا',
+                'rest' => 'ترويسة HTTP ‏"Authorization: Bearer <token>".',
+                'soap' => 'ترويسة SOAP ‏<AuthHeader><token>…</token></AuthHeader>.',
+            ],
+            [
+                'aspect' => 'نموذج الأخطاء',
+                'rest' => 'رموز حالة HTTP ‏(401 و 403 و 404 و 422) مع محتوى JSON ‏{message, errors}.',
+                'soap' => 'SoapFault ‏(faultcode و faultstring) داخل الغلاف، مع حالة HTTP ‏500.',
+            ],
+            [
+                'aspect' => 'الأدوات',
+                'rest' => 'أي عميل HTTP: المتصفح، curl، Postman، عميل HTTP في Laravel، مكتبة requests في Python.',
+                'soap' => 'مكتبات SOAP ‏(SoapClient في PHP، SoapUI، ‏.NET، Java) التي تقرأ WSDL وتبني الاتصالات.',
+            ],
+            [
+                'aspect' => 'الاستخدام المعتاد',
+                'rest' => 'تطبيقات الويب والجوال والواجهات العامة (تطبيق سطح المكتب لدينا يستخدم REST).',
+                'soap' => 'تكامل المؤسسات والأنظمة بين الشركات التي تحتاج عقدًا صارمًا، مثل نظام مستشفى.',
+            ],
+        ],
+    ],
+    'faults' => [
+        'authentication' => 'رمز الواجهة مفقود أو غير صالح في AuthHeader.',
+        'forbidden' => 'ليست لديك صلاحية لهذه العملية.',
+        'donor_not_found' => 'لا يوجد متبرع بالرمز :code.',
+        'request_not_found' => 'لا يوجد طلب دم بالرمز :code.',
+        'hospital_not_found' => 'لا يوجد مستشفى بالرمز :code.',
+        'server' => 'حدث خطأ في الخادم.',
+    ],
+];

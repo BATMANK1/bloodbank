@@ -2,9 +2,9 @@
 
 A web application for a regional blood bank in Saudi Arabia, built with Laravel 13 for the CS383 project. It manages donors and their eligibility, donation appointments and blood drives, donations and lab screening, the blood inventory, and hospital blood requests. It works in **English and Arabic (RTL)**.
 
-Besides the website it has a **REST API**, a **desktop client** (Python), an **MCP server** so Claude can use the system, and a **Telegram bot**.
+Besides the website it has a **REST API**, a **SOAP web service** with a REST vs SOAP demo page, a **desktop client** (Python), an **MCP server** so Claude can use the system, and a **Telegram bot**.
 
-> Status: all phases are done except the SOAP service (Phase 10), which is blocked because PHP's `soap` extension is not enabled in Laragon. See `docs/AUTOPILOT_REPORT.md` → "Blocked".
+> Status: all phases (1–14) are done. Version `v1.1`.
 
 ## Features by role
 
@@ -13,7 +13,7 @@ Access is controlled by **permissions**, not role names (see [docs/RBAC.md](docs
 | Role | What they can do |
 |---|---|
 | **Admin** | Everything a technician can do, plus: users and roles (Roles & permissions page), hospitals and blood drives, approving or rejecting hospital requests, deleting donors, CSV export of reports |
-| **Technician** | Donors (register walk-ins, edit, deferrals), appointments (confirm, cancel, no-show), recording donations with vitals, lab screening (approve or reject, split into components), inventory (stock summary, discard, storage location), hospital requests (create, issue compatible units, print a slip), dashboard and reports |
+| **Technician** | Donors (register walk-ins, edit, deferrals), appointments (confirm, cancel, no-show), recording donations with vitals, lab screening (approve or reject, split into components), inventory (stock summary, discard, storage location), hospital requests (create, issue compatible units, print a slip), dashboard and reports, the Web Services Demo page (REST vs SOAP) |
 | **Donor** | Self-registration, own eligibility with reasons and the next eligible date, booking and cancelling appointments (main centre or a blood drive), own donation history, own profile, API tokens and Telegram link |
 
 Everyone gets notifications (the bell, and Telegram if linked), a dashboard with charts and "view as table", the language switch and an accessibility menu (larger text, high contrast).
@@ -81,6 +81,7 @@ The seeders also create 3 more technicians, 40 donors, 10 hospitals, 8 blood dri
 | Reset the database with demo data | `php artisan migrate:fresh --seed` |
 | Rebuild CSS/JS | `npm run build` (or keep `npm run dev` running) |
 | Print the role × permission matrix | `php artisan rbac:matrix` |
+| Call every SOAP operation and print the XML | `php artisan soap:demo` |
 
 ## Scheduler
 
@@ -100,6 +101,17 @@ Versioned JSON API under `/api/v1` with Sanctum bearer tokens, rate limiting and
 
 - Log in with `POST /api/v1/auth/login`, or create a token on **My profile → API tokens**.
 - Reference: [docs/API.md](docs/API.md). Postman collection: `docs/postman/BloodBank.postman_collection.json`.
+
+## SOAP web service
+
+A SOAP 1.1 service (PHP `SoapServer`, hand-written document/literal WSDL) with four operations: `GetBloodStock`, `CheckDonorEligibility`, `GetRequestStatus` and `CreateBloodRequest`. They call the same services as the website and the REST API.
+
+- WSDL: `http://bloodbank.test/soap/bloodbank?wsdl`. Calls: `POST http://bloodbank.test/soap/bloodbank`.
+- Authentication: a Sanctum token in the SOAP header `<AuthHeader><token>…</token></AuthHeader>`. Errors are SoapFaults (`Client.Authentication`, `Client.Forbidden`, `Client.NotFound`, `Client.Validation`).
+- Needs PHP's `soap` extension: Laragon → Menu → PHP → Extensions → `soap`, then restart Apache (Stop / Start All).
+- `php artisan soap:demo` calls every operation with `SoapClient` as `tech@bloodbank.test` and prints the request and response XML. Note: it creates one pending blood request each time.
+- **Web Services Demo** page (menu *Blood bank → Web services demo*, admins and technicians): send the same question as REST and as SOAP side by side and see the raw requests, responses, status and time, plus a comparison table.
+- Envelopes for every operation and SOAP explained in simple words: [docs/API.md → SOAP](docs/API.md#soap-web-service).
 
 ## Desktop client
 
@@ -150,17 +162,18 @@ Commands check the same permissions as the website and reply in the user's langu
 
 | Folder | Contents |
 |---|---|
-| `app/Services` | Business rules, shared by the web, API, MCP and Telegram |
+| `app/Services` | Business rules, shared by the web, REST, SOAP, MCP and Telegram |
 | `app/Http/Controllers` | Thin controllers: `Admin`, `Staff`, `Donor`, `Api/V1` |
 | `app/Http/Requests` | Validation (Form Requests) |
 | `app/Policies` | Authorization per model |
 | `app/Enums` | Status and type enums with translated labels |
+| `app/Soap` | SOAP handler, client and WSDL helper (`resources/soap/bloodbank.wsdl`) |
 | `app/Mcp` | MCP server, tools, resources, prompt |
 | `app/Notifications` | Notifications and the Telegram channel |
 | `config/permissions.php`, `config/bloodbank.php` | Role → permission matrix, business rule numbers |
 | `lang/en`, `lang/ar` | All interface texts |
 | `clients/desktop` | Python desktop client |
-| `tests/Feature` | Feature tests (319+), including the 403 cases |
+| `tests/Feature` | Feature tests (340+), including the 403 cases |
 
 ## Documentation
 
@@ -170,7 +183,7 @@ Commands check the same permissions as the website and reply in the user's langu
 | [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md), [docs/PHASES.md](docs/PHASES.md) | Plan and phase prompts |
 | [docs/ERD.md](docs/ERD.md) | Database design and ER diagram |
 | [docs/RBAC.md](docs/RBAC.md) | Roles, permissions and how authorization works |
-| [docs/API.md](docs/API.md) | REST API reference |
+| [docs/API.md](docs/API.md) | REST API reference and the SOAP service |
 | [docs/MCP.md](docs/MCP.md) | MCP server for Claude |
 | [docs/A11Y_CHECKLIST.md](docs/A11Y_CHECKLIST.md) | Accessibility checklist |
 | [docs/AUTOMATION.md](docs/AUTOMATION.md) | Scheduler, CI and the Claude Code workflow |

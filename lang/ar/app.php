@@ -73,6 +73,7 @@ return [
         'blood_requests' => 'طلبات المستشفيات',
         'notifications' => 'الإشعارات',
         'reports' => 'التقارير',
+        'webservices' => 'عرض خدمات الويب',
     ],
 
     'dashboard' => [

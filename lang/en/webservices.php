@@ -1,0 +1,113 @@
+<?php
+
+return [
+    'title' => 'Web services demo',
+    'intro' => 'Ask the same question through the REST API and through the SOAP service. Each "Send" makes a real HTTP call from the server to this application, using a temporary token of your account (deleted right after the call), and shows exactly what was sent and received.',
+    'open_wsdl' => 'Open the WSDL',
+    'opens_new_tab' => 'opens in a new tab',
+    'operation' => 'Operation',
+    'operations' => [
+        'stock' => 'Blood stock',
+        'eligibility' => 'Donor eligibility',
+        'request' => 'Request status',
+        'create' => 'Create a request',
+    ],
+    'panels' => [
+        'rest' => [
+            'title' => 'REST (JSON)',
+            'endpoint' => 'Endpoint',
+            'send' => 'Send REST request',
+            'without_token_help' => 'Leaves out the "Authorization: Bearer" header: the API answers 401.',
+        ],
+        'soap' => [
+            'title' => 'SOAP (XML)',
+            'endpoint' => 'Operation',
+            'send' => 'Send SOAP request',
+            'without_token_help' => 'Leaves out the AuthHeader SOAP header: the service answers with a SoapFault (Client.Authentication).',
+        ],
+    ],
+    'no_parameters' => 'This operation has no parameters.',
+    'all' => 'All',
+    'without_token' => 'Send without a token',
+    'help' => [
+        'in_url' => 'REST puts the record id in the URL.',
+        'json_body' => 'Sent as a JSON body, with database ids.',
+        'in_body' => 'SOAP puts every value inside the XML envelope, using codes.',
+    ],
+    'fields' => [
+        'donor_id' => 'Donor id',
+        'request_id' => 'Request id',
+        'hospital_id' => 'Hospital id',
+        'blood_type_id' => 'Blood type',
+        'component' => 'Component',
+        'units_requested' => 'Units',
+        'urgency' => 'Urgency',
+        'needed_by' => 'Needed by',
+        'bloodType' => 'Blood type',
+        'donorCode' => 'Donor code',
+        'requestCode' => 'Request code',
+        'hospitalCode' => 'Hospital code',
+        'units' => 'Units',
+        'neededBy' => 'Needed by',
+    ],
+    'result' => [
+        'title' => 'Last call',
+        'none' => 'Nothing sent yet for this operation.',
+        'status' => 'Status',
+        'time' => 'Time: :ms ms',
+        'no_response' => 'No response from the server: :message',
+        'request' => 'Raw request',
+        'response' => 'Raw response',
+        'headers' => 'Headers',
+        'body' => 'Body',
+    ],
+    'comparison' => [
+        'title' => 'REST and SOAP compared',
+        'aspect' => 'Aspect',
+        'rows' => [
+            [
+                'aspect' => 'Contract',
+                'rest' => 'No built-in contract. Described in docs/API.md and the Postman collection (OpenAPI is optional).',
+                'soap' => 'A WSDL file: a machine-readable contract listing every operation, type and the address.',
+            ],
+            [
+                'aspect' => 'Message format',
+                'rest' => 'JSON (lightweight, easy to read).',
+                'soap' => 'XML inside a SOAP envelope (Header + Body).',
+            ],
+            [
+                'aspect' => 'Transport and addressing',
+                'rest' => 'HTTP: the method (GET, POST, PUT, DELETE) and a URL per resource say what to do.',
+                'soap' => 'Usually HTTP POST to one URL; the operation is named inside the envelope.',
+            ],
+            [
+                'aspect' => 'Authentication here',
+                'rest' => 'HTTP header "Authorization: Bearer <token>".',
+                'soap' => 'SOAP header <AuthHeader><token>…</token></AuthHeader>.',
+            ],
+            [
+                'aspect' => 'Error model',
+                'rest' => 'HTTP status codes (401, 403, 404, 422) with a JSON body {message, errors}.',
+                'soap' => 'A SoapFault (faultcode + faultstring) in the envelope, with HTTP status 500.',
+            ],
+            [
+                'aspect' => 'Tooling',
+                'rest' => 'Any HTTP client: browser, curl, Postman, Laravel HTTP client, Python requests.',
+                'soap' => 'SOAP libraries (PHP SoapClient, SoapUI, .NET, Java) that read the WSDL and build calls.',
+            ],
+            [
+                'aspect' => 'Typical use',
+                'rest' => 'Web and mobile apps, public APIs (our desktop app uses REST).',
+                'soap' => 'Enterprise and B2B integrations that need a strict contract, e.g. a hospital system.',
+            ],
+        ],
+    ],
+    'faults' => [
+        'authentication' => 'Missing or invalid API token in the AuthHeader.',
+        'forbidden' => 'You do not have permission for this operation.',
+        'donor_not_found' => 'No donor with code :code.',
+        'request_not_found' => 'No blood request with code :code.',
+        'hospital_not_found' => 'No hospital with code :code.',
+        'server' => 'Something went wrong on the server.',
+    ],
+];

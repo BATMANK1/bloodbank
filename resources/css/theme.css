@@ -151,6 +151,43 @@
     }
 }
 
+/* Raw requests and responses on the Web Services Demo page (always left-to-right) */
+.code-block {
+    max-height: 24rem;
+    overflow: auto;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+    background-color: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    white-space: pre;
+    text-align: left;
+}
+
+/* Token colours use Bootstrap's "text-emphasis" shades, which keep AA contrast */
+.tok-key,
+.tok-tag {
+    color: var(--bs-primary-text-emphasis);
+}
+
+.tok-string {
+    color: var(--bs-success-text-emphasis);
+}
+
+.tok-number,
+.tok-literal {
+    color: var(--bs-danger-text-emphasis);
+}
+
+.tok-attr {
+    color: var(--bs-info-text-emphasis);
+}
+
+.tok-meta {
+    color: var(--bs-secondary-color);
+}
+
 /* Accessibility menu options (classes on <html>, saved in localStorage) */
 html.a11y-large-text {
     font-size: 118.75%;

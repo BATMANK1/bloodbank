@@ -5,3 +5,4 @@ window.bootstrap = bootstrap;
 window.Chart = Chart;
 import './charts';
 import './accessibility';
+import './code-highlight';

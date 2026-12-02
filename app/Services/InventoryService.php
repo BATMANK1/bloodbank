@@ -181,6 +181,49 @@ class InventoryService
         return $low;
     }
 
+    /**
+     * Available units per blood type and component, and how many of them
+     * expire within the given number of days (SOAP GetBloodStock). Every
+     * pair is listed, also with zero units; the filters narrow the list.
+     *
+     * @return list<array{blood_type: string, component: BloodComponent, available: int, expiring: int}>
+     */
+    public function stockWithExpiry(?string $bloodTypeCode = null, ?BloodComponent $component = null, int $expiringWithinDays = 7): array
+    {
+        $counts = BloodUnit::query()
+            ->available()
+            ->selectRaw(
+                'blood_type_id, component, count(*) as total, sum(case when expires_at <= ? then 1 else 0 end) as expiring',
+                [now()->addDays($expiringWithinDays)],
+            )
+            ->groupBy('blood_type_id', 'component')
+            ->get()
+            ->keyBy(fn (BloodUnit $row): string => $row->blood_type_id.'-'.$row->component->value);
+
+        $rows = [];
+        $types = BloodType::query()
+            ->when($bloodTypeCode, fn ($query, string $code) => $query->where('code', $code))
+            ->orderBy('id')
+            ->get();
+
+        foreach ($types as $type) {
+            foreach (BloodComponent::cases() as $case) {
+                if ($component !== null && $case !== $component) {
+                    continue;
+                }
+                $row = $counts->get($type->id.'-'.$case->value);
+                $rows[] = [
+                    'blood_type' => $type->code,
+                    'component' => $case,
+                    'available' => (int) $row?->getAttribute('total'),
+                    'expiring' => (int) $row?->getAttribute('expiring'),
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
     private function createUnit(Donation $donation, BloodType $bloodType, BloodComponent $component): BloodUnit
     {
         $volume = $donation->donation_type === DonationType::WholeBlood

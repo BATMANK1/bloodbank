@@ -73,6 +73,7 @@ return [
         'blood_requests' => 'Hospital requests',
         'notifications' => 'Notifications',
         'reports' => 'Reports',
+        'webservices' => 'Web services demo',
     ],
 
     'dashboard' => [

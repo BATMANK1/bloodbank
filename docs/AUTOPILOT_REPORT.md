@@ -1,8 +1,8 @@
 # Autopilot report
 
-Runs on 2026-12-02: phases 1 to 4, then 5 to 8, then 9 to 14 of `docs/PHASES.md`.
+Runs on 2026-12-02: phases 1 to 4, then 5 to 8, then 9 to 14 of `docs/PHASES.md`, then Phase 10 once the `soap` extension was enabled.
 
-Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database `bloodbank` as root) all OK. Extensions `intl` and `pdo_mysql` are loaded. **`soap` is NOT loaded** (only needed in Phase 10: Laragon → Menu → PHP → Extensions → soap).
+Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database `bloodbank` as root) all OK. Extensions `intl` and `pdo_mysql` are loaded. `soap` was not loaded at first, which blocked Phase 10; it was enabled later and Phase 10 is now done.
 
 ## Status
 
@@ -17,7 +17,7 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 7. Dashboards and reports | done | `bf1342f` | 238 |
 | 8. Arabic, RTL, accessibility | done | `cfd4872` | 253 |
 | 9. REST API | done | `5e1853e` | 292 |
-| 10. SOAP service and web services demo | **blocked** (soap extension not loaded) | - | - |
+| 10. SOAP service and web services demo | done (after phases 11–14) | tag `v1.1` | 341 PHP + 6 Python |
 | 11. Desktop client (Python) | done | `bb06f31` | 292 PHP + 6 Python |
 | 12. MCP server | done | `37d794b` | 303 |
 | 13. Telegram bot | done | `0ea9232` | 319 |
@@ -195,25 +195,30 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - **Profile page**: the Telegram section shows "not set up" when `TELEGRAM_BOT_TOKEN` is empty, so the demo without a bot still looks right.
 - The README got its Telegram section now; Phase 14 rewrites the rest of the (still default) README.
 
+**Phase 10** (done after Phase 14, once `soap` was enabled)
+- **WSDL address**: `resources/soap/bloodbank.wsdl` has a `__SOAP_ADDRESS__` placeholder. `App\Soap\Wsdl` fills in `APP_URL/soap/bloodbank` and writes a copy to `storage/framework/cache/soap/`, because `SoapServer`/`SoapClient` read a WSDL from a file, not a string. Namespace `urn:bloodbank`, so it doesn't change with the URL. WSDL caching is off (`WSDL_CACHE_NONE`) so edits are seen at once.
+- **Handler method names** are PascalCase (`GetBloodStock`, `AuthHeader`), the same as the WSDL, because SoapServer calls the method named after the SOAP element. The rest of the code keeps camelCase.
+- **Faults**: codes are sent namespaced (`SOAP-ENV:Client.NotFound`), as SOAP 1.1 expects. `run()` turns `AuthorizationException`, `ValidationException` and any other exception into a SoapFault: a test showed that a normal PHP exception escapes `SoapServer::handle()` as a PHP error. The permission is checked before the record lookup, so codes can't be probed. A missing hospital is `Client.NotFound`; an *inactive* hospital is `Client.Validation` (the web form's rule). The controller sends faults with HTTP 500 and answers with 200.
+- **Stock**: "expiring in 7 days" was not computed anywhere yet, so `InventoryService::stockWithExpiry()` was added (one grouped query, every blood type × component). Status and urgency are sent as their stored values (`partially_fulfilled`), not translated labels, because SOAP clients are programs.
+- **Route**: in `routes/web.php` outside the `auth` group, CSRF skipped for `soap/*` in `bootstrap/app.php`, plus `SetApiLocale` (Accept-Language) and `throttle:api` (60/min per IP, as there is no Sanctum user on the request). Being a web route, it also starts a session per call; harmless, and the SPEC asks for a web route excluded from CSRF.
+- **Demo page**: no JavaScript needed. Each "Send" is a form post; the result is kept in the session (`webservices.{panel}.{operation}`) and shown after the redirect, so each panel keeps its own last result. Each call creates a temporary Sanctum token named `web-services-demo` and deletes it in a `finally`, also when the call fails; the token is masked (`1|abcd••••••••••`) everywhere it is shown. REST uses database ids (like the API), SOAP uses codes (like the WSDL); the forms start with real sample values and keep what was last sent.
+- **Syntax highlighting**: our own ~50-line `resources/js/code-highlight.js` (no new npm dependency). It escapes the text first and only wraps tokens in spans; colours use Bootstrap's `*-text-emphasis` variables (AA contrast, dark mode). Status is shown as text + icon, not colour alone.
+- **`soap:demo`** reuses `WebServicesDemoService::callSoap()`, the same code as the page. It finishes with a call without a token to show a SoapFault. It creates a real pending blood request each run.
+- **Tests**: SOAP tests post real envelopes to `/soap/bloodbank`, so the real SoapServer and handler run. The demo page and `soap:demo` tests bind `InProcessSoapClient` (tests only), which hands the envelope to SoapServer in the same process instead of HTTP, so they don't need Apache.
+
 **Phase 14**
 - **Code review**: one duplication fixed (the "places left" formula appeared in 5 files; it is now `BloodDrive::placesLeft()`). Nothing else needed changing: no debug calls or commented-out code, every route is authorized (`can:` middleware, or a policy in the controller or Form Request), and lazy loading is off in tests, so any N+1 would fail them.
 - **`rbac:matrix`** reads the database (not the config), so roles added in the UI appear too. `--lang=ar` gives Arabic descriptions.
 - **CI** runs two jobs: Laravel (PHP 8.3, Node 22, SQLite in memory, no MySQL service) and the desktop client's Python tests. `phpunit.xml` now blanks `TELEGRAM_BOT_TOKEN` and `BLOODBANK_MCP_TOKEN`, so a developer's real `.env` token can never send messages during tests. The workflow has not run on GitHub yet when this was written; check the Actions tab after the push.
 - **README** was rewritten from the Laravel default. It uses `<repository-url>` instead of the real address in the clone step.
-- **Requirements checklist** follows the SPEC sections (the SPEC was written from the brief). SOAP and the Web Services Demo page are marked ❌ (blocked), with the steps to finish them.
-- **Tag `v1.0`** was created on the Phase 14 commit even though Phase 10 is blocked, as `docs/PHASES.md` asks. After Phase 10 is done, a `v1.1` tag would mark the complete version.
+- **Requirements checklist** follows the SPEC sections (the SPEC was written from the brief). SOAP and the Web Services Demo page were marked ❌ (blocked) at first; Phase 10 marked them ✅.
+- **Tag `v1.0`** was created on the Phase 14 commit even though Phase 10 was blocked, as `docs/PHASES.md` asks. Tag `v1.1` marks the complete version with Phase 10.
 
 ## Blocked
 
-**Phase 10: SOAP service and web services demo** (run of 2026-12-02)
-- `php -m` does not list `soap`. Trying it gives the exact error:
-  ```
-  $ php -r 'new SoapServer(null, ["uri" => "x"]);'
-  PHP Fatal error:  Uncaught Error: Class "SoapServer" not found in Command line code:1
-  ```
-- The extension file exists (`C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64\ext\php_soap.dll`), but it is not enabled in Laragon's `php.ini`. That file is outside the project folder, which the autopilot rules forbid touching, so no attempt was made to change it.
-- **To unblock**: Laragon → Menu → PHP → Extensions → tick **soap** (this restarts Apache), check `php -m` lists `soap`, then start the autopilot again for phase 10. Nothing of Phase 10 was written, so it starts clean.
-- Phases 11 to 14 don't depend on SOAP and continue. Phase 14's requirements checklist marks the SOAP items as not done yet.
+Nothing is blocked.
+
+Phase 10 was blocked during the first runs because PHP's `soap` extension was not enabled in Laragon (`Class "SoapServer" not found`). After it was enabled (Laragon → Menu → PHP → Extensions → soap), Phase 10 was done. Note that Apache must be restarted after enabling an extension (Laragon → Stop, then Start All): the command line PHP sees it at once, but Apache's PHP only reads `php.ini` when Apache starts.
 
 ## Human checks
 
@@ -309,8 +314,14 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 **Phase 14**
 - Open the repository's **Actions** tab on GitHub and check that the CI run for the Phase 14 push is green (both jobs). If the Laravel job fails only on GitHub, the log names the step.
 - Read `README.md` and follow the setup steps on a clean machine (or a fresh clone in another folder) to check nothing is missing.
-- Read `docs/RBAC.md`, `docs/AUTOMATION.md` and `docs/REQUIREMENTS_CHECKLIST.md` for the report; the checklist marks SOAP as not done.
-- Enable the `soap` extension in Laragon and run Phase 10, which is still blocked.
+- Read `docs/RBAC.md`, `docs/AUTOMATION.md` and `docs/REQUIREMENTS_CHECKLIST.md` for the report.
+
+**Phase 10**
+- Run `php artisan soap:demo` and read the envelopes it prints (all four operations return 200, the last call a `Client.Authentication` fault).
+- As `tech@`: Blood bank → **Web services demo**. For each of the four tabs, send the REST and the SOAP request and compare. Try a wrong donor code (SOAP `Client.NotFound`, REST 404), "Send without a token" (401 / `Client.Authentication`) and 99 units in "Create a request" (422 / `Client.Validation`). Switch to Arabic: the faults and eligibility reasons are Arabic, the code blocks stay left-to-right.
+- As `donor@`: the menu has no "Web services demo" and `/webservices-demo` gives 403.
+- Open http://bloodbank.test/soap/bloodbank?wsdl in the browser, or import it in SoapUI, and call an operation with a token from My profile → API tokens.
+- Check the Arabic texts of `lang/ar/webservices.php` with a native speaker.
 
 ## How to try it
 
@@ -336,4 +347,5 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | API tokens page | any account → My profile → "API tokens" |
 | Desktop client (`clients/desktop`) | donor screens: `donor@` / `donor2@`; stock and requests: `tech@` (or `admin@`) |
 | MCP server (Claude Code / Desktop, `docs/MCP.md`) | a token of `tech@` or `admin@` for staff tools, of `donor@` for donor tools |
+| SOAP service (`php artisan soap:demo`, WSDL at `/soap/bloodbank?wsdl`) and the Web services demo page | `tech@bloodbank.test` or `admin@bloodbank.test` (a donor gets 403 / `Client.Forbidden`) |
 | Telegram bot (needs `TELEGRAM_BOT_TOKEN`, README) | link from My profile → Telegram: `donor@` for donor commands, `tech@` for staff commands |

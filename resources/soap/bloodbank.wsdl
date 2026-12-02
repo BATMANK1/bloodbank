@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Blood Bank SOAP service (SPEC §7). Hand-written, SOAP 1.1, document/literal.
+
+    Reading order:
+      1. types     - the XML Schema: what every request, response and header looks like
+      2. message   - names the element each operation sends or receives
+      3. portType  - the operations (the "interface")
+      4. binding   - how they travel: SOAP over HTTP, document/literal, with the AuthHeader
+      5. service   - where to send them (__SOAP_ADDRESS__ is replaced with APP_URL/soap/bloodbank)
+-->
+<definitions name="BloodBank"
+             targetNamespace="urn:bloodbank"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="urn:bloodbank"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+    <!-- 1. Types -->
+    <types>
+        <xsd:schema targetNamespace="urn:bloodbank" elementFormDefault="qualified">
+
+            <!-- Allowed values (the same as our enums) -->
+            <xsd:simpleType name="BloodTypeCode">
+                <xsd:restriction base="xsd:string">
+                    <xsd:enumeration value="A+"/>
+                    <xsd:enumeration value="A-"/>
+                    <xsd:enumeration value="B+"/>
+                    <xsd:enumeration value="B-"/>
+                    <xsd:enumeration value="AB+"/>
+                    <xsd:enumeration value="AB-"/>
+                    <xsd:enumeration value="O+"/>
+                    <xsd:enumeration value="O-"/>
+                </xsd:restriction>
+            </xsd:simpleType>
+
+            <xsd:simpleType name="Component">
+                <xsd:restriction base="xsd:string">
+                    <xsd:enumeration value="whole_blood"/>
+                    <xsd:enumeration value="red_cells"/>
+                    <xsd:enumeration value="plasma"/>
+                    <xsd:enumeration value="platelets"/>
+                </xsd:restriction>
+            </xsd:simpleType>
+
+            <xsd:simpleType name="Urgency">
+                <xsd:restriction base="xsd:string">
+                    <xsd:enumeration value="normal"/>
+                    <xsd:enumeration value="urgent"/>
+                    <xsd:enumeration value="emergency"/>
+                </xsd:restriction>
+            </xsd:simpleType>
+
+            <!-- SOAP header sent with every call: a Sanctum API token -->
+            <xsd:element name="AuthHeader">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="token" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- GetBloodStock -->
+            <xsd:element name="GetBloodStock">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="bloodType" type="tns:BloodTypeCode" minOccurs="0"/>
+                        <xsd:element name="component" type="tns:Component" minOccurs="0"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:complexType name="StockItem">
+                <xsd:sequence>
+                    <xsd:element name="bloodType" type="tns:BloodTypeCode"/>
+                    <xsd:element name="component" type="tns:Component"/>
+                    <xsd:element name="availableUnits" type="xsd:int"/>
+                    <xsd:element name="expiringIn7Days" type="xsd:int"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <xsd:element name="GetBloodStockResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="item" type="tns:StockItem" minOccurs="0" maxOccurs="unbounded"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- CheckDonorEligibility -->
+            <xsd:element name="CheckDonorEligibility">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="donorCode" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:complexType name="ReasonList">
+                <xsd:sequence>
+                    <xsd:element name="reason" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+                </xsd:sequence>
+            </xsd:complexType>
+
+            <xsd:element name="CheckDonorEligibilityResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="eligible" type="xsd:boolean"/>
+                        <xsd:element name="reasons" type="tns:ReasonList"/>
+                        <xsd:element name="nextEligibleDate" type="xsd:date" nillable="true"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- GetRequestStatus -->
+            <xsd:element name="GetRequestStatus">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="requestCode" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="GetRequestStatusResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="status" type="xsd:string"/>
+                        <xsd:element name="unitsRequested" type="xsd:int"/>
+                        <xsd:element name="unitsIssued" type="xsd:int"/>
+                        <xsd:element name="urgency" type="tns:Urgency"/>
+                        <xsd:element name="neededBy" type="xsd:date"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <!-- CreateBloodRequest -->
+            <xsd:element name="CreateBloodRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="hospitalCode" type="xsd:string"/>
+                        <xsd:element name="bloodType" type="tns:BloodTypeCode"/>
+                        <xsd:element name="component" type="tns:Component"/>
+                        <xsd:element name="units" type="xsd:int"/>
+                        <xsd:element name="urgency" type="tns:Urgency"/>
+                        <xsd:element name="neededBy" type="xsd:date"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+
+            <xsd:element name="CreateBloodRequestResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="requestCode" type="xsd:string"/>
+                        <xsd:element name="status" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>
+    </types>
+
+    <!-- 2. Messages: one element each (that is what "document/literal" means) -->
+    <message name="AuthHeaderMessage">
+        <part name="AuthHeader" element="tns:AuthHeader"/>
+    </message>
+    <message name="GetBloodStockInput">
+        <part name="parameters" element="tns:GetBloodStock"/>
+    </message>
+    <message name="GetBloodStockOutput">
+        <part name="parameters" element="tns:GetBloodStockResponse"/>
+    </message>
+    <message name="CheckDonorEligibilityInput">
+        <part name="parameters" element="tns:CheckDonorEligibility"/>
+    </message>
+    <message name="CheckDonorEligibilityOutput">
+        <part name="parameters" element="tns:CheckDonorEligibilityResponse"/>
+    </message>
+    <message name="GetRequestStatusInput">
+        <part name="parameters" element="tns:GetRequestStatus"/>
+    </message>
+    <message name="GetRequestStatusOutput">
+        <part name="parameters" element="tns:GetRequestStatusResponse"/>
+    </message>
+    <message name="CreateBloodRequestInput">
+        <part name="parameters" element="tns:CreateBloodRequest"/>
+    </message>
+    <message name="CreateBloodRequestOutput">
+        <part name="parameters" element="tns:CreateBloodRequestResponse"/>
+    </message>
+
+    <!-- 3. Port type: the operations -->
+    <portType name="BloodBankPortType">
+        <operation name="GetBloodStock">
+            <documentation>Available units per blood type and component, and how many expire within 7 days. Needs inventory.view.</documentation>
+            <input message="tns:GetBloodStockInput"/>
+            <output message="tns:GetBloodStockOutput"/>
+        </operation>
+        <operation name="CheckDonorEligibility">
+            <documentation>Can the donor give blood today? Needs donors.view.</documentation>
+            <input message="tns:CheckDonorEligibilityInput"/>
+            <output message="tns:CheckDonorEligibilityOutput"/>
+        </operation>
+        <operation name="GetRequestStatus">
+            <documentation>Status of a hospital blood request. Needs requests.view.</documentation>
+            <input message="tns:GetRequestStatusInput"/>
+            <output message="tns:GetRequestStatusOutput"/>
+        </operation>
+        <operation name="CreateBloodRequest">
+            <documentation>Create a pending hospital blood request. Needs requests.create.</documentation>
+            <input message="tns:CreateBloodRequestInput"/>
+            <output message="tns:CreateBloodRequestOutput"/>
+        </operation>
+    </portType>
+
+    <!-- 4. Binding: SOAP 1.1 over HTTP, document/literal, AuthHeader on every input -->
+    <binding name="BloodBankBinding" type="tns:BloodBankPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <operation name="GetBloodStock">
+            <soap:operation soapAction="urn:bloodbank#GetBloodStock"/>
+            <input>
+                <soap:header message="tns:AuthHeaderMessage" part="AuthHeader" use="literal"/>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+        <operation name="CheckDonorEligibility">
+            <soap:operation soapAction="urn:bloodbank#CheckDonorEligibility"/>
+            <input>
+                <soap:header message="tns:AuthHeaderMessage" part="AuthHeader" use="literal"/>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+        <operation name="GetRequestStatus">
+            <soap:operation soapAction="urn:bloodbank#GetRequestStatus"/>
+            <input>
+                <soap:header message="tns:AuthHeaderMessage" part="AuthHeader" use="literal"/>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+        <operation name="CreateBloodRequest">
+            <soap:operation soapAction="urn:bloodbank#CreateBloodRequest"/>
+            <input>
+                <soap:header message="tns:AuthHeaderMessage" part="AuthHeader" use="literal"/>
+                <soap:body use="literal"/>
+            </input>
+            <output>
+                <soap:body use="literal"/>
+            </output>
+        </operation>
+    </binding>
+
+    <!-- 5. Service: the address -->
+    <service name="BloodBankService">
+        <port name="BloodBankPort" binding="tns:BloodBankBinding">
+            <soap:address location="__SOAP_ADDRESS__"/>
+        </port>
+    </service>
+</definitions>

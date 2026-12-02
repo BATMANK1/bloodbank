@@ -34,6 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(prepend: [
             SetApiLocale::class,
         ]);
+
+        // SOAP clients post XML envelopes, never a form with a CSRF token (SPEC §7).
+        $middleware->validateCsrfTokens(except: [
+            'soap/*',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

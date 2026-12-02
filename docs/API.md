@@ -1,6 +1,6 @@
-# Blood Bank REST API (v1)
+# Blood Bank REST API (v1) and SOAP service
 
-Base URL: `http://bloodbank.test/api/v1` (on Laragon). Everything is JSON.
+Base URL: `http://bloodbank.test/api/v1` (on Laragon). Everything is JSON. The SOAP web service is described at the end: [SOAP web service](#soap-web-service).
 
 - **Auth**: Laravel Sanctum personal access tokens, sent as `Authorization: Bearer <token>`.
 - **Permissions**: the same permissions and policies as the web app (SPEC §3). The "Permission" column below is the permission the route checks. Some endpoints also check the record itself (e.g. a donor can only cancel *their own* appointment).
@@ -572,5 +572,207 @@ curl http://bloodbank.test/api/v1/dashboard -H "Accept: application/json" -H "Au
     "charts": { "stock": { "type": "bar", "labels": ["A+", "A-", "..."], "datasets": [], "stacked": true, "summary": "..." } },
     "low_stock": [ { "blood_type": "AB-", "component": "Red cells", "count": 0 } ]
   }
+}
+```
+
+---
+
+## SOAP web service
+
+The same blood bank as a SOAP 1.1 service (SPEC §7). It calls the same services as the website and the REST API, so the rules and results are identical.
+
+| | |
+|---|---|
+| **WSDL** | `GET http://bloodbank.test/soap/bloodbank?wsdl` (file: `resources/soap/bloodbank.wsdl`, address filled from `APP_URL`) |
+| **Endpoint** | `POST http://bloodbank.test/soap/bloodbank`, `Content-Type: text/xml; charset=utf-8` |
+| **Style** | document/literal, namespace `urn:bloodbank` |
+| **Authentication** | a Sanctum token (the same tokens as REST: login or **My profile → API tokens**) in the SOAP header `AuthHeader` |
+| **Language** | `Accept-Language: ar` returns Arabic fault messages and eligibility reasons |
+| **Code** | `app/Http/Controllers/SoapController.php` (runs `SoapServer`), `app/Soap/BloodBankSoapHandler.php` (the operations), `app/Soap/BloodBankSoapClient.php` (client used by `soap:demo` and the demo page) |
+
+Try it: `php artisan soap:demo` prints every request and response envelope, and the **Web Services Demo** page (`/webservices-demo`, admins and technicians) sends the same question as REST and as SOAP side by side.
+
+### SOAP in simple words
+
+- **SOAP** is a way for two programs to talk by sending XML messages, usually with HTTP POST to one URL. REST uses many URLs and the HTTP methods instead, and usually JSON.
+- **WSDL** (Web Services Description Language) is the service's *menu*, or contract, written in XML. It lists every operation, the exact type of each input and output (for example "a date", or "one of A+, A-, …"), and the address. Tools like PHP's `SoapClient` or SoapUI read it and can call the service without a human reading any docs. Ours has five parts: `types` (the XML Schema), `message`, `portType` (the operations), `binding` (SOAP over HTTP, document/literal, with the AuthHeader) and `service` (the address).
+- **SOAP envelope**: every message, request and response, is one XML document wrapped in `<Envelope>`, like a letter in an envelope. It has an optional `<Header>` and a `<Body>`. The server knows which operation you want from the element name inside the Body (`<GetBloodStock>`), not from the URL.
+- **SOAP header**: the `<Header>` carries information *about* the message rather than the operation's own data. Ours carries `<AuthHeader><token>…</token></AuthHeader>`, the caller's identity, so the operations don't each need a token parameter. It plays the role of REST's `Authorization: Bearer` HTTP header.
+- **SoapFault**: SOAP's error message. Instead of a normal answer, the Body holds a `<Fault>` with a `faultcode` (machine-readable, e.g. `SOAP-ENV:Client.NotFound`) and a `faultstring` (human-readable), sent with HTTP 500. `Client.*` means the caller made a mistake; `Server` means the server failed. In PHP the handler does `throw new SoapFault(...)`, and on the client `SoapClient` throws a `SoapFault` exception you can catch.
+- **document/literal**: the Body contains exactly the XML element the WSDL schema describes ("document"), with no extra type attributes ("literal"). It is the most common and most interoperable SOAP style.
+
+### Fault codes
+
+| faultcode | When | REST equivalent |
+|---|---|---|
+| `SOAP-ENV:Client.Authentication` | No `AuthHeader`, unknown or revoked token, or deactivated user | 401 |
+| `SOAP-ENV:Client.Forbidden` | The user lacks the operation's permission | 403 |
+| `SOAP-ENV:Client.NotFound` | No donor, request or hospital with that code | 404 |
+| `SOAP-ENV:Client.Validation` | Invalid input (same rules as the web form); `faultstring` lists the problems | 422 |
+| `SOAP-ENV:Server` | Unexpected error (logged on the server) | 500 |
+
+Permissions are checked before the record is looked up, so a user without the permission can't find out which codes exist.
+
+### Operations
+
+| Operation | Input | Output | Permission |
+|---|---|---|---|
+| `GetBloodStock` | `bloodType?`, `component?` | list of `item { bloodType, component, availableUnits, expiringIn7Days }` | `inventory.view` |
+| `CheckDonorEligibility` | `donorCode` | `eligible`, `reasons { reason* }`, `nextEligibleDate` | `donors.view` |
+| `GetRequestStatus` | `requestCode` | `status`, `unitsRequested`, `unitsIssued`, `urgency`, `neededBy` | `requests.view` |
+| `CreateBloodRequest` | `hospitalCode`, `bloodType`, `component`, `units`, `urgency`, `neededBy` | `requestCode`, `status` | `requests.create` |
+
+Values: `bloodType` is one of `A+ A- B+ B- AB+ AB- O+ O-`; `component` is `whole_blood`, `red_cells`, `plasma` or `platelets`; `urgency` is `normal`, `urgent` or `emergency`; dates are `YYYY-MM-DD`.
+
+Every request is a POST with these HTTP headers (the `SOAPAction` names the operation):
+
+```http
+POST /soap/bloodbank HTTP/1.1
+Host: bloodbank.test
+Content-Type: text/xml; charset=utf-8
+SOAPAction: "urn:bloodbank#GetBloodStock"
+Accept-Language: en
+```
+
+With curl: `curl -X POST http://bloodbank.test/soap/bloodbank -H "Content-Type: text/xml; charset=utf-8" --data @request.xml`
+
+#### GetBloodStock
+
+Request (the full envelope; the other operations below show only the Body content):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="urn:bloodbank">
+  <SOAP-ENV:Header>
+    <ns1:AuthHeader>
+      <ns1:token>5|YOUR-TOKEN</ns1:token>
+    </ns1:AuthHeader>
+  </SOAP-ENV:Header>
+  <SOAP-ENV:Body>
+    <ns1:GetBloodStock>
+      <ns1:bloodType>O-</ns1:bloodType>
+      <ns1:component>red_cells</ns1:component>
+    </ns1:GetBloodStock>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>
+```
+
+Response (`200`). Without filters there is one `item` per blood type × component (32):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="urn:bloodbank">
+  <SOAP-ENV:Body>
+    <ns1:GetBloodStockResponse>
+      <ns1:item>
+        <ns1:bloodType>O-</ns1:bloodType>
+        <ns1:component>red_cells</ns1:component>
+        <ns1:availableUnits>6</ns1:availableUnits>
+        <ns1:expiringIn7Days>1</ns1:expiringIn7Days>
+      </ns1:item>
+    </ns1:GetBloodStockResponse>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>
+```
+
+#### CheckDonorEligibility
+
+Request Body:
+
+```xml
+<ns1:CheckDonorEligibility>
+  <ns1:donorCode>DN-00001</ns1:donorCode>
+</ns1:CheckDonorEligibility>
+```
+
+Response (`200`) for a donor who gave whole blood recently:
+
+```xml
+<ns1:CheckDonorEligibilityResponse>
+  <ns1:eligible>false</ns1:eligible>
+  <ns1:reasons>
+    <ns1:reason>Last Whole blood donation was on 2026-11-10; 90 days must pass between donations.</ns1:reason>
+  </ns1:reasons>
+  <ns1:nextEligibleDate>2027-02-08</ns1:nextEligibleDate>
+</ns1:CheckDonorEligibilityResponse>
+```
+
+An eligible donor gets `<ns1:eligible>true</ns1:eligible>`, an empty `<ns1:reasons/>` and today's date. When no date can be given (too old, too light), `nextEligibleDate` is `xsi:nil="true"`.
+
+#### GetRequestStatus
+
+Request Body:
+
+```xml
+<ns1:GetRequestStatus>
+  <ns1:requestCode>RQ-2026-00030</ns1:requestCode>
+</ns1:GetRequestStatus>
+```
+
+Response (`200`):
+
+```xml
+<ns1:GetRequestStatusResponse>
+  <ns1:status>partially_fulfilled</ns1:status>
+  <ns1:unitsRequested>4</ns1:unitsRequested>
+  <ns1:unitsIssued>2</ns1:unitsIssued>
+  <ns1:urgency>urgent</ns1:urgency>
+  <ns1:neededBy>2026-12-05</ns1:neededBy>
+</ns1:GetRequestStatusResponse>
+```
+
+#### CreateBloodRequest
+
+Request Body. The web form's rules apply (active hospital, 1–50 units, `neededBy` today or later), and an `emergency` request notifies the technicians.
+
+```xml
+<ns1:CreateBloodRequest>
+  <ns1:hospitalCode>HSP-001</ns1:hospitalCode>
+  <ns1:bloodType>O-</ns1:bloodType>
+  <ns1:component>red_cells</ns1:component>
+  <ns1:units>2</ns1:units>
+  <ns1:urgency>normal</ns1:urgency>
+  <ns1:neededBy>2026-12-03</ns1:neededBy>
+</ns1:CreateBloodRequest>
+```
+
+Response (`200`):
+
+```xml
+<ns1:CreateBloodRequestResponse>
+  <ns1:requestCode>RQ-2026-00031</ns1:requestCode>
+  <ns1:status>pending</ns1:status>
+</ns1:CreateBloodRequestResponse>
+```
+
+#### A fault
+
+Any operation without the `AuthHeader` (`500`):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/">
+  <SOAP-ENV:Body>
+    <SOAP-ENV:Fault>
+      <faultcode>SOAP-ENV:Client.Authentication</faultcode>
+      <faultstring>Missing or invalid API token in the AuthHeader.</faultstring>
+    </SOAP-ENV:Fault>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>
+```
+
+A validation fault lists every problem in `faultstring`, for example: `The units requested field must be between 1 and 50. The needed by field must be a date after or equal to today.`
+
+### Calling it from PHP
+
+```php
+$client = new SoapClient('http://bloodbank.test/soap/bloodbank?wsdl', ['trace' => true]);
+$client->__setSoapHeaders(new SoapHeader('urn:bloodbank', 'AuthHeader', ['token' => $token]));
+
+try {
+    $result = $client->CheckDonorEligibility(['donorCode' => 'DN-00001']);
+    echo $result->eligible ? 'Eligible' : 'Not eligible';
+} catch (SoapFault $fault) {
+    echo $fault->faultcode.': '.$fault->getMessage(); // e.g. SOAP-ENV:Client.NotFound
 }
 ```

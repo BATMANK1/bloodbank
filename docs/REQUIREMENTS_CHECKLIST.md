@@ -1,6 +1,6 @@
 # Requirements checklist
 
-Every requirement of the project, taken from `docs/SPEC.md` (written from the project brief), with its status and where it is implemented and tested. Checked at the end of Phase 14 (2026-12-02).
+Every requirement of the project, taken from `docs/SPEC.md` (written from the project brief), with its status and where it is implemented and tested. Checked at the end of Phase 14 and updated after Phase 10 (2026-12-02).
 
 Legend: ✅ done · ❌ not done (see the note) · ➖ out of scope by SPEC §14.
 
@@ -14,7 +14,7 @@ Legend: ✅ done · ❌ not done (see the note) · ➖ out of scope by SPEC §14
 | English + Arabic (RTL), accessibility | ✅ |
 | RESTful API + documentation + Postman | ✅ |
 | Third-party desktop client using the API | ✅ |
-| **SOAP web service, `soap:demo`, Web Services Demo page** | ❌ **blocked**: PHP `soap` extension not enabled in Laragon (`docs/AUTOPILOT_REPORT.md` → Blocked) |
+| SOAP web service, `soap:demo`, Web Services Demo page | ✅ |
 | MCP server for AI tools | ✅ |
 | Telegram bot (bonus) | ✅ |
 | Automation: scheduler, CI, documented workflow | ✅ |
@@ -29,7 +29,7 @@ Legend: ✅ done · ❌ not done (see the note) · ➖ out of scope by SPEC §14
 | Business rules in services, shared by every interface | ✅ | `app/Services` (Eligibility, Appointment, Donation, Inventory, BloodRequest, Dashboard, Report, Telegram...) |
 | Backed enums with translated labels | ✅ | `app/Enums`, labels in `lang/{en,ar}/enums.php` |
 | Reusable Blade components | ✅ | `resources/views/components` |
-| `app/Soap` SOAP handler | ❌ | blocked with Phase 10 |
+| `app/Soap` SOAP handler | ✅ | `app/Soap/BloodBankSoapHandler.php` (+ `Wsdl`, `BloodBankSoapClient`) |
 
 ## §3 Roles and permissions
 
@@ -91,12 +91,14 @@ Legend: ✅ done · ❌ not done (see the note) · ➖ out of scope by SPEC §14
 
 | Requirement | Status | Where |
 |---|:-:|---|
-| `SoapServer` endpoint with hand-written WSDL | ❌ | blocked (Phase 10) |
-| `AuthHeader` token, four operations, SoapFaults | ❌ | blocked |
-| `php artisan soap:demo` | ❌ | blocked |
-| Web Services Demo page (REST vs SOAP side by side) | ❌ | blocked. The `webservices.demo` permission already exists in the matrix |
-
-**Why**: `php -m` does not list `soap`, and `new SoapServer(...)` gives `Class "SoapServer" not found`. The extension file is in Laragon but not enabled in `php.ini`, which is outside the project. **To finish**: Laragon → Menu → PHP → Extensions → tick `soap`, then run Phase 10 from `docs/PHASES.md`. The services it needs (`ApiTokenService::userForToken()`, `InventoryService`, `EligibilityService`, `BloodRequestService`) are ready.
+| `SoapServer` endpoint, `POST /soap/bloodbank`, excluded from CSRF | ✅ | `SoapController::handle`, `routes/web.php`, `bootstrap/app.php` |
+| Hand-written document/literal WSDL at `GET /soap/bloodbank?wsdl`, address from `APP_URL` | ✅ | `resources/soap/bloodbank.wsdl`, `app/Soap/Wsdl.php`; `tests/Feature/Soap/SoapWsdlTest.php` |
+| `AuthHeader` with a Sanctum token | ✅ | `BloodBankSoapHandler::AuthHeader()` → `ApiTokenService::userForToken()` |
+| Four operations calling the shared services | ✅ | `GetBloodStock` (`InventoryService::stockWithExpiry`), `CheckDonorEligibility` (`EligibilityService`), `GetRequestStatus`, `CreateBloodRequest` (`BloodRequestService`, web form rules) |
+| SoapFaults `Client.Authentication`, `Client.Forbidden`, `Client.NotFound`, `Client.Validation` | ✅ | `BloodBankSoapHandler::run()`; `tests/Feature/Soap/SoapServiceTest.php` (every operation, bad token, missing permission, not found, validation, Arabic) |
+| `php artisan soap:demo` (SoapClient, trace on, prints request and response XML) | ✅ | `app/Console/Commands/SoapDemo.php`; `tests/Feature/Soap/SoapDemoCommandTest.php` |
+| Web Services Demo page: REST and SOAP panels, real HTTP calls, raw request/response, status, time, comparison table | ✅ | `Staff/WebServicesDemoController`, `WebServicesDemoService`, `resources/views/staff/webservices`; `tests/Feature/Soap/WebServicesDemoTest.php` (incl. 403 for donors) |
+| SOAP section in the API docs | ✅ | `docs/API.md` → SOAP web service |
 
 ## §8 Seed data and test accounts
 

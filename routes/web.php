@@ -13,6 +13,7 @@ use App\Http\Controllers\Donor\ProfileController as MyProfileController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SoapController;
 use App\Http\Controllers\Staff\AppointmentController;
 use App\Http\Controllers\Staff\BloodRequestController;
 use App\Http\Controllers\Staff\BloodTypeController;
@@ -21,7 +22,9 @@ use App\Http\Controllers\Staff\DonationController;
 use App\Http\Controllers\Staff\DonorController;
 use App\Http\Controllers\Staff\ReportController;
 use App\Http\Controllers\Staff\ScreeningController;
+use App\Http\Controllers\Staff\WebServicesDemoController;
 use App\Http\Controllers\TelegramLinkController;
+use App\Http\Middleware\SetApiLocale;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -35,6 +38,16 @@ Route::redirect('/', '/dashboard');
 
 // Language switcher (guests too: the login page has it)
 Route::post('/locale', LocaleController::class)->name('locale.switch');
+
+/*
+| SOAP web service (SPEC §7). No web login: the token travels in the SOAP
+| AuthHeader. Excluded from CSRF in bootstrap/app.php. Accept-Language picks
+| the language of faults and eligibility reasons, like the REST API.
+*/
+Route::get('/soap/bloodbank', [SoapController::class, 'wsdl'])->name('soap.wsdl');
+Route::post('/soap/bloodbank', [SoapController::class, 'handle'])
+    ->middleware([SetApiLocale::class, 'throttle:api'])
+    ->name('soap.handle');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)
@@ -149,6 +162,14 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:reports.view')->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/{table}.csv', [ReportController::class, 'export'])->name('reports.export');
+    });
+
+    // REST vs SOAP demo page (SPEC §7): sends real HTTP calls to our own API and SOAP service
+    Route::middleware('can:webservices.demo')->group(function () {
+        Route::get('/webservices-demo', [WebServicesDemoController::class, 'index'])->name('webservices.demo');
+        Route::post('/webservices-demo/{panel}', [WebServicesDemoController::class, 'send'])
+            ->whereIn('panel', ['rest', 'soap'])
+            ->name('webservices.send');
     });
 
     // Own notifications (every logged-in user)
