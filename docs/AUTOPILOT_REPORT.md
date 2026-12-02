@@ -11,7 +11,7 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 1. Foundation, auth, RBAC | done | `8762f47` | 23 |
 | 2. Database schema, models, seeders | done | `df532ab` | 59 |
 | 3. Admin area | done | `08b3a7f` | 101 |
-| 4. Donors and appointments | done | see `git log` ("Phase 4: donors and appointments") | 160 |
+| 4. Donors and appointments | done | `721811c` | 160 |
 
 ## Decisions to review
 
