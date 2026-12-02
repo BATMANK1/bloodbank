@@ -21,7 +21,7 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 11. Desktop client (Python) | done | `bb06f31` | 292 PHP + 6 Python |
 | 12. MCP server | done | `37d794b` | 303 |
 | 13. Telegram bot | done | `0ea9232` | 319 |
-| 14. Automation, cleanup, final docs | done | see `git log` ("Phase 14: automation, cleanup, docs"), tag `v1.0` | 320 PHP + 6 Python |
+| 14. Automation, cleanup, final docs | done | `f19c4bd`, tag `v1.0` | 320 PHP + 6 Python |
 
 ## Decisions to review
 
