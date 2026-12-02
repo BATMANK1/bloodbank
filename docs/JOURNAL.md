@@ -327,3 +327,42 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code built this phase from `docs/PHASES.md` in autopilot mode. The API was also tried live on http://bloodbank.test with curl after `migrate:fresh --seed`, in English and Arabic.
+
+## 2026-12-02: Phase 10, SOAP service (blocked)
+- Not built. The PHP `soap` extension is not loaded in Laragon: `php -r 'new SoapServer(null, ["uri" => "x"]);'` fails with `Class "SoapServer" not found`.
+- Enabling it means editing Laragon's `php.ini`, which is outside the project folder, so the autopilot left it alone and moved on (as `docs/PHASES.md` says).
+- To continue: Laragon → Menu → PHP → Extensions → soap, then run Phase 10 again. Details are under **Blocked** in `docs/AUTOPILOT_REPORT.md`.
+
+## 2026-12-02: Phase 11, desktop client
+**Done**
+- A separate Python 3 app in `clients/desktop`, using Tkinter (ttk) and `requests`. It only uses the REST API, like a third-party app.
+- `api_client.py` holds every HTTP call.
+  - It sends the bearer token and `Accept-Language`.
+  - It turns answers into errors: `NetworkError`, `AuthenticationError` (401, also clears the session), `ForbiddenError` (403), `ValidationError` (422 with field errors), `ApiError`.
+- `app.py` is the entry point.
+  - One window shows one screen at a time.
+  - `call_api()` wraps every call: a 401 returns to the login screen with a message, and the other errors show a dialog.
+- Screens, one module each in `screens/`:
+  - login and settings (base URL, language);
+  - a home menu built from the user's permissions;
+  - my eligibility (reasons and next date, ✔/✖ with text);
+  - my appointments: list, book with date and time dropdowns and the drive list, cancel the selected one;
+  - my donation history;
+  - stock summary: blood type × component, low cells marked "⚠ LOW", low rows tinted;
+  - hospital requests: status filter, and fulfil the selected request, which shows the issued unit numbers.
+- `texts.py` has the app's own texts in English and Arabic. `settings.py` saves the URL and language in `settings.json` (next to the .exe when built with PyInstaller).
+- `README.md`: install, run, the error table, the file structure, tests and how to build an .exe.
+
+**Problems and solutions**
+- A virtual environment made from Laragon's Python couldn't find Tcl/Tk (`Can't find a usable init.tcl`). Setting `TCL_LIBRARY`/`TK_LIBRARY` to Laragon's `tcl` folder fixes it; the README explains this.
+- The stock table's columns are component values from the API, not text keys, and the table helper crashed with a `KeyError`. `make_table()` now accepts ready-made headings.
+- A 401 while a screen was still loading did show the login screen, but then the new screen replaced it. `App.show()` now keeps the login screen if a screen navigated away while building.
+- Running the live check several times hit the API's login limit (5 per minute): the app showed "Too many requests…" in a dialog, as intended. The run continued after a minute.
+
+**Tests**
+- `clients/desktop/tests/test_api_client.py` (6, Python unittest, fake HTTP): token and language headers, 401 clearing the session, 403 and 422 errors with field details, network errors, logout, request filters and the fulfil URL.
+- A script also drove every screen against the live API, in English and Arabic.
+- PHP tests unchanged: 292 passing.
+
+**AI use**
+- Claude Code wrote the client from `docs/PHASES.md` in autopilot mode and tested it with scripts; nobody has clicked through it yet (see Human checks).

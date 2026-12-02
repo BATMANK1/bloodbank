@@ -18,6 +18,7 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 8. Arabic, RTL, accessibility | done | `cfd4872` | 253 |
 | 9. REST API | done | `5e1853e` | 292 |
 | 10. SOAP service and web services demo | **blocked** (soap extension not loaded) | - | - |
+| 11. Desktop client (Python) | done | see `git log` ("Phase 11: desktop client") | 292 PHP + 6 Python |
 
 ## Decisions to review
 
@@ -156,6 +157,18 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - **API tokens page**: a token's plain text is shown once (flashed into the session after creating it). A user can only revoke their own tokens (someone else's id gives 404). Tokens never expire (`sanctum.expiration` is null).
 - Times in API responses are in the app timezone (`UTC`, the Laravel default), e.g. `2026-12-02T09:30:00+00:00`.
 
+**Phase 11**
+- **Synchronous calls**: the desktop app calls the API on the Tk main thread (15 s timeout), so the window may pause briefly on a slow network. This is simpler to explain than threads.
+- **Date/time picker**: Tkinter has no calendar widget, so booking uses two dropdowns: the next 120 days and times every 30 minutes from 08:00 to 17:30. The server still checks every rule.
+- **Drive list**: the place dropdown shows "Main centre" plus *active* drives with free places, from `GET /blood-drives` (the server checks again when booking).
+- **Language**: the app's own texts are in `texts.py` (English and Arabic), and server texts come in the chosen language through `Accept-Language`. The window layout stays left-to-right, because Tk has no RTL layout mode.
+- **Settings** are saved in `clients/desktop/settings.json` (gitignored). The token is kept only in memory. Closing the window or Log out revokes it.
+- **Staff screens** are shown when the login answer contains `inventory.view` / `requests.view`, and the Fulfil button only with `requests.fulfil`. Donor screens need a donor profile. The server checks everything again.
+- **Requests screen** filters by `pending`, `approved` or `partially_fulfilled` (default `approved`), or all. The status names in the filter are the API values, not translated. Emergency rows are shown in red text, and the Urgency column says "Emergency" too.
+- **Low stock**: the whole row gets a light red background, and each low cell says "⚠ LOW", so the warning doesn't rely on colour.
+- **Testing**: the API client has 6 Python unit tests with a fake HTTP session (`python -m unittest discover -s tests`). The screens were driven by a script against the live API in both languages (not committed): login, every screen, a refused booking (422), a fulfilment showing the unit numbers, and a revoked token returning to login.
+- `requests` was installed only into `clients/desktop/.venv` (gitignored), never globally.
+
 ## Blocked
 
 **Phase 10: SOAP service and web services demo** (run of 2026-12-02)
@@ -237,6 +250,14 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - Profile page → "API tokens": create a token, copy it (it is only shown once), use it in Postman, then revoke it and check Postman gets 401.
 - Read `docs/API.md` and check the examples match what you see.
 
+**Phase 11**
+- Install and start the desktop app as in `clients/desktop/README.md` (`pip install -r requirements.txt`, `python app.py`). Click through it: this was only tested by a script, never by hand.
+- As `donor@`: My eligibility, book an appointment at a drive with the date/time dropdowns, see it in the list, cancel it. As `donor2@`: booking shows the "not eligible" message from the server.
+- As `tech@`: Stock summary (LOW rows), Hospital requests → select an approved one → Fulfil → the dialog lists the issued unit numbers. Check in the web app that the request changed.
+- Settings → العربية: texts and server messages are Arabic. Settings → a wrong URL: "Network error" is shown instead of a crash.
+- While logged in to the desktop app, revoke its token on the web profile page ("API tokens", named "Blood Bank desktop app"), then click Refresh: the app goes back to the login screen.
+- Optional: build the .exe with PyInstaller and run it.
+
 ## How to try it
 
 | Feature | Account |
@@ -259,3 +280,4 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | Arabic / RTL, accessibility menu | any page, including the login page (navbar: "Language" and "Accessibility") |
 | REST API (Postman, curl) | log in through `POST /api/v1/auth/login` with any test account; staff endpoints: `tech@` / `admin@`, `/me` endpoints: `donor@` / `donor2@` |
 | API tokens page | any account → My profile → "API tokens" |
+| Desktop client (`clients/desktop`) | donor screens: `donor@` / `donor2@`; stock and requests: `tech@` (or `admin@`) |
