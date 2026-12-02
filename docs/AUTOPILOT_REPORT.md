@@ -18,7 +18,8 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | 8. Arabic, RTL, accessibility | done | `cfd4872` | 253 |
 | 9. REST API | done | `5e1853e` | 292 |
 | 10. SOAP service and web services demo | **blocked** (soap extension not loaded) | - | - |
-| 11. Desktop client (Python) | done | see `git log` ("Phase 11: desktop client") | 292 PHP + 6 Python |
+| 11. Desktop client (Python) | done | `bb06f31` | 292 PHP + 6 Python |
+| 12. MCP server | done | see `git log` ("Phase 12: MCP server") | 303 |
 
 ## Decisions to review
 
@@ -169,6 +170,16 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - **Testing**: the API client has 6 Python unit tests with a fake HTTP session (`python -m unittest discover -s tests`). The screens were driven by a script against the live API in both languages (not committed): login, every screen, a refused booking (422), a fulfilment showing the unit numbers, and a revoked token returning to login.
 - `requests` was installed only into `clients/desktop/.venv` (gitignored), never globally.
 
+**Phase 12**
+- **Package**: `laravel/mcp` ^1.3 was added with Composer (it is the MCP choice named in CLAUDE.md). Routes are in `routes/ai.php`.
+- **Two servers, one class**: `BloodBankServer` is the web server (`POST /mcp/bloodbank`, `auth:sanctum` + `throttle:api`). `LocalBloodBankServer` extends it for Claude Desktop (`php artisan mcp:start bloodbank`) and logs in from `BLOODBANK_MCP_TOKEN` in `boot()`; it throws and does not start without a valid token of an active user. The token is read from the process environment first, then from `.env` via `config('bloodbank.mcp_token')`.
+- **Permissions**: each tool names one permission in a base class `BloodBankTool` (`shouldRegister` hides it, and `handle` checks again). `check-donor-eligibility` allows `donors.view` (any donor) or a donor (self only). The donor self-service tools also require the donor portal policy, so admins and technicians don't see them.
+- **Codes, not ids**: tools take `hospital_code`, blood type codes and `request_code`, which are easier for an AI than database ids. `create-blood-request` turns them into ids and then runs the web form's rules (`BloodRequestRequest::rules()`); `book-appointment` uses `BookAppointmentRequest::rules()`.
+- **find-compatible-units**: a new `BloodRequestService::compatibleUnits()` shares the query with `fulfil()` (the private `unitsFor()`), so the preview and the real fulfilment always pick the same units.
+- **fulfil-blood-request** uses the same policy as the web button (`can('fulfil', $request)`), so a normal pending request is refused, as on the web.
+- **Errors**: rule violations (`ValidationException`) and permission errors become MCP tool errors with the message, so the AI can explain them. The tool texts are English (an AI reads them); messages from the services stay translated by the user's locale.
+- **Dashboard tool** leaves out the chart datasets and sends their one-sentence summaries instead.
+
 ## Blocked
 
 **Phase 10: SOAP service and web services demo** (run of 2026-12-02)
@@ -258,6 +269,13 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 - While logged in to the desktop app, revoke its token on the web profile page ("API tokens", named "Blood Bank desktop app"), then click Refresh: the app goes back to the login screen.
 - Optional: build the .exe with PyInstaller and run it.
 
+**Phase 12**
+- Claude Code: create a token on the profile page (as `tech@`), run the `claude mcp add` command from `docs/MCP.md`, then ask the five demo questions. Check that Claude asks before fulfilling.
+- Claude Desktop: add the JSON config from `docs/MCP.md` with the token, restart it, and check the tools appear. Try a wrong token: the server must not start (see the MCP log).
+- With a donor token: only the donor tools are listed; book and cancel an appointment through Claude, then check My appointments on the web.
+- `php artisan mcp:inspector mcp/bloodbank`: connect with the bearer header, read both resources and get the `weekly-stock-report` prompt.
+- Checked by the autopilot only through tests and raw JSON-RPC calls (curl to the web server, and stdin to `mcp:start`); not yet from a real Claude client.
+
 ## How to try it
 
 | Feature | Account |
@@ -281,3 +299,4 @@ Environment check: PHP 8.3.30, Composer 2.9.4, npm 11.6.1, MySQL 8.4.3 (database
 | REST API (Postman, curl) | log in through `POST /api/v1/auth/login` with any test account; staff endpoints: `tech@` / `admin@`, `/me` endpoints: `donor@` / `donor2@` |
 | API tokens page | any account → My profile → "API tokens" |
 | Desktop client (`clients/desktop`) | donor screens: `donor@` / `donor2@`; stock and requests: `tech@` (or `admin@`) |
+| MCP server (Claude Code / Desktop, `docs/MCP.md`) | a token of `tech@` or `admin@` for staff tools, of `donor@` for donor tools |

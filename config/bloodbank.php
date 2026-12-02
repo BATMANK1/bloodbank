@@ -79,4 +79,7 @@ return [
         'ar' => 'العربية',
     ],
 
+    /** Sanctum token used by the local MCP server (php artisan mcp:start bloodbank), see docs/MCP.md. */
+    'mcp_token' => env('BLOODBANK_MCP_TOKEN'),
+
 ];

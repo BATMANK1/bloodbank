@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\BloodComponent;
 use App\Enums\BloodRequestStatus;
 use App\Enums\BloodUnitStatus;
 use App\Enums\RequestUrgency;
@@ -125,6 +126,21 @@ class BloodRequestService
     }
 
     /**
+     * The units that would be chosen for a recipient type, component and
+     * quantity, with the same rules as fulfil() but without a request
+     * (MCP find-compatible-units). Nothing is locked or changed.
+     *
+     * @return Collection<int, BloodUnit>
+     */
+    public function compatibleUnits(BloodType $recipient, BloodComponent $component, int $quantity): Collection
+    {
+        return $this->unitsFor($recipient, $component)
+            ->with('bloodType')
+            ->limit($quantity)
+            ->get();
+    }
+
+    /**
      * Issue compatible units to the request (SPEC §5 "Fulfilment"):
      * available units of the same component whose blood type may be given to
      * the request's type (compatibility table, matching component group),
@@ -184,12 +200,21 @@ class BloodRequestService
      */
     private function matchingUnits(BloodRequest $request): Builder
     {
-        $recipient = BloodType::findOrFail($request->blood_type_id);
+        return $this->unitsFor(BloodType::findOrFail($request->blood_type_id), $request->component);
+    }
 
+    /**
+     * Available units of a component that may be given to a recipient type:
+     * exact type first, then earliest expiry (FIFO).
+     *
+     * @return Builder<BloodUnit>
+     */
+    private function unitsFor(BloodType $recipient, BloodComponent $component): Builder
+    {
         return BloodUnit::query()
             ->available()
-            ->where('component', $request->component)
-            ->whereIn('blood_type_id', $recipient->compatibleDonorTypeIds($request->component->componentGroup()))
+            ->where('component', $component)
+            ->whereIn('blood_type_id', $recipient->compatibleDonorTypeIds($component->componentGroup()))
             ->orderByRaw('CASE WHEN blood_type_id = ? THEN 0 ELSE 1 END', [$recipient->id])
             ->orderBy('expires_at')
             ->orderBy('id');

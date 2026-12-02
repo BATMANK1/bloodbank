@@ -366,3 +366,27 @@ Each entry records the date, the phase, what was built, the problems and how the
 
 **AI use**
 - Claude Code wrote the client from `docs/PHASES.md` in autopilot mode and tested it with scripts; nobody has clicked through it yet (see Human checks).
+
+## 2026-12-02: Phase 12, MCP server
+**Done**
+- Installed `laravel/mcp` and published `routes/ai.php`.
+- `app/Mcp/Servers/BloodBankServer.php`: name, version, instructions for the AI, 12 tools, 2 resources and 1 prompt.
+- `LocalBloodBankServer` for Claude Desktop: logs in from `BLOODBANK_MCP_TOKEN` and refuses to start without a valid token.
+- Tools in `app/Mcp/Tools`, all extending `BloodBankTool` (permission check in `shouldRegister` and again in `handle`, text + structured content):
+  get-dashboard-summary, get-blood-stock, find-compatible-units, list-blood-requests, create-blood-request, fulfil-blood-request, check-donor-eligibility, my-donation-history, my-appointments, book-appointment, cancel-appointment, list-blood-drives. Read-only tools have the `IsReadOnly` annotation.
+- Resources `bloodbank://compatibility` (from the compatibility table) and `bloodbank://rules` (from `config/bloodbank.php`); prompt `weekly-stock-report`.
+- `BloodRequestService::compatibleUnits()` and a shared private `unitsFor()` query, so the tool and `fulfil()` choose the same units.
+- `docs/MCP.md`: what MCP is, the tool list, setup for Claude Code, Claude Desktop and the MCP Inspector, and five demo questions.
+
+**Problems and solutions**
+- The local server has no HTTP request, so `auth:sanctum` can't be used. Laravel MCP calls a `boot()` hook when the server starts; the subclass resolves the token there with the same `ApiTokenService::userForToken()` as the API and sets the user.
+- `env()` outside config files returns null once the config is cached, so the `.env` fallback goes through `config('bloodbank.mcp_token')`.
+- An AI does not know database ids, so tools take codes and convert them, then reuse the web Form Requests' rules for the rest.
+
+**Tests**
+- `tests/Feature/McpServerTest.php` (11 tests): tools per role, stock, find + fulfil with unit numbers and a refused second fulfilment, donor blocked from staff tools, create-request validation, eligibility for self/others/invalid date, book/list/cancel (and another donor's id refused), resources and prompt, 401 on the web route without a token, local server refusing a bad token.
+- Live: `tools/call get-blood-stock` with curl and a bearer token; `mcp:start bloodbank` over stdin listed the technician's tools, and stopped with an error without a token.
+- 303 tests passing.
+
+**AI use**
+- Claude Code built the server in autopilot mode after reading the laravel/mcp source and docs. It has not been tried from a real Claude client yet (see Human checks).
