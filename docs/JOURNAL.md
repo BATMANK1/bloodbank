@@ -13,10 +13,12 @@ Each entry records the date, the phase, what was built, the problems and how the
 - Installed Claude Code and Laravel Boost. Added `CLAUDE.md` and `docs/SPEC.md`.
 
 **Problems and solutions**
-- (e.g. PHP version too old in Laragon, so I added PHP 8.4 and switched to it)
+- Laragon's PHP, Composer and Node, and Claude Code's .local\bin folder, were not on the Windows PATH. Added Laragon to PATH and added %USERPROFILE%\.local\bin to the user PATH.
+- The project was in a course subfolder (www\cs383), so http://bloodbank.test did not open. Moved it to C:\laragon\www\bloodbank (Move-Item failed at first because the folder was open in another program) and reloaded Apache.
+- git push said "Repository not found", then 403. The access token had no write access to the repository; a new token with Contents read and write fixed it.
 
 **Tests**
-- (none yet)
+- None yet (only Laravel's example tests)
 
 **AI use**
 - Used Claude to turn the project brief into a spec and a phase plan.
