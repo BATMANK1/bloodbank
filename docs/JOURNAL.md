@@ -1,13 +1,13 @@
 # Development Journal: Blood Bank System
 
-**Student:** (name, ID), working individually
-**Repository:** (GitHub URL)
+**Student:** Basil Almehmadi, ID 441400237, working individually
+**Repository:** https://github.com/BATMANK1/bloodbank
 
 Each entry records the date, the phase, what was built, the problems and how they were solved, the tests added, and how AI was used. Newest entries go at the bottom.
 
 ---
 
-## YYYY-MM-DD: Phase 0, project setup
+## 2026-12-02: Phase 0, project setup
 **Done**
 - Created the Laravel project in Laragon, the MySQL database `bloodbank` and the GitHub repository.
 - Installed Claude Code and Laravel Boost. Added `CLAUDE.md` and `docs/SPEC.md`.

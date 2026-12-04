@@ -58,7 +58,7 @@ class AppointmentsScreen(Screen):
         for appointment in appointments:
             row = self.table.insert("", "end", values=(
                 self.when(appointment["scheduled_at"]),
-                appointment.get("place", ""),
+                appointment.get("place") or self.text("main_centre"),
                 label(appointment["status"]),
             ))
             self.rows[row] = appointment

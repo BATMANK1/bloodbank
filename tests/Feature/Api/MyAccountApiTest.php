@@ -93,6 +93,21 @@ class MyAccountApiTest extends ApiTestCase
             ->assertJsonPath('data.status.value', 'cancelled');
     }
 
+    public function test_a_main_centre_appointment_shows_the_main_centre_as_its_place(): void
+    {
+        $user = $this->donorUser();
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/v1/me/appointments', ['scheduled_at' => now()->addDays(3)->setTime(10, 0)->format('Y-m-d H:i')])
+            ->assertCreated()
+            ->assertJsonPath('data.place', __('appointments.main_centre'))
+            ->assertJsonPath('data.blood_drive', null);
+
+        $this->getJson('/api/v1/me/appointments')
+            ->assertOk()
+            ->assertJsonPath('data.0.place', __('appointments.main_centre'));
+    }
+
     public function test_a_booking_sent_in_utc_is_stored_and_returned_in_riyadh_time(): void
     {
         Sanctum::actingAs($this->donorUser());

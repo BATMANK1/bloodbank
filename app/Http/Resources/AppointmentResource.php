@@ -19,7 +19,7 @@ class AppointmentResource extends ApiResource
             'id' => $this->id,
             'scheduled_at' => $this->dateTime($this->scheduled_at),
             'status' => $this->enum($this->status),
-            'place' => $this->whenLoaded('bloodDrive', fn () => $this->bloodDrive?->title ?? __('appointments.main_centre')),
+            'place' => $this->when($this->relationLoaded('bloodDrive'), fn () => $this->bloodDrive?->title ?? __('appointments.main_centre')),
             'blood_drive' => new BloodDriveResource($this->whenLoaded('bloodDrive')),
             'donor' => new DonorResource($this->whenLoaded('donor')),
             'notes' => $this->notes,
